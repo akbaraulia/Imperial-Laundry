@@ -73,4 +73,4 @@ Direktori upload:
 
 ## Integrasi Phase 2
 
-Phase 2 dapat menambahkan pesanan laundry, pembayaran, komplain, dan delivery. Dashboard sudah menyediakan placeholder “Tersedia pada Phase 2” untuk pesanan hari ini, pesanan aktif, dan pendapatan hari ini. Model pelanggan dan layanan sudah siap direlasikan ke order module tanpa mengubah kontrak utama Phase 1.
+Phase 2 sudah menambahkan pesanan laundry, pembayaran, invoice, lampiran, dan dashboard operasional. Komplain serta delivery masih menjadi titik pengembangan berikutnya.

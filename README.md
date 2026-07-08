@@ -1,6 +1,6 @@
 # Laundry Management System
 
-Laundry Management System adalah aplikasi monolitik Next.js untuk operasional internal bisnis laundry. Phase 1 berfokus pada fondasi sistem: autentikasi, role-based access control, profil bisnis, upload aset, pelanggan, layanan laundry, pengguna, audit log, dashboard, seed data, validasi, dan dokumentasi.
+Laundry Management System adalah aplikasi monolitik Next.js untuk operasional internal bisnis laundry. Phase 1 berfokus pada fondasi sistem. Phase 2 menambahkan operasi inti laundry: pesanan, item layanan, workflow status, lampiran kondisi, pembayaran, invoice, dan dashboard operasional.
 
 ## Fitur Phase 1
 
@@ -12,7 +12,12 @@ Laundry Management System adalah aplikasi monolitik Next.js untuk operasional in
 - Manajemen layanan laundry dengan search, filter, pagination, detail, edit, aktivasi.
 - Manajemen pengguna dengan proteksi OWNER terakhir.
 - Audit log read-only untuk aktivitas penting.
-- Seed data akun, pelanggan, layanan, dan profil bisnis.
+- Manajemen pesanan laundry multi-item.
+- Kalkulasi harga kilo/satuan dan diskon server-side.
+- Workflow status pesanan dan riwayat status.
+- Pembayaran tunai, transfer, e-wallet, verifikasi, dan penolakan.
+- Invoice print-friendly.
+- Seed data akun, pelanggan, layanan, profil bisnis, pesanan, dan pembayaran.
 
 ## Teknologi
 
@@ -76,6 +81,14 @@ npm run dev
 
 Buka `http://localhost:3000`.
 
+Route utama:
+
+- `/` untuk landing page publik Imperial Laundry.
+- `/login` untuk masuk ke sistem internal.
+- `/dashboard` untuk dashboard operasional setelah login.
+
+Landing page mengambil data `BusinessProfile` untuk nama bisnis, tagline, alamat, kontak, dan logo. Layanan yang tampil di landing page berasal dari `LaundryService` yang berstatus aktif, maksimal 6 layanan.
+
 ## Prisma Studio
 
 ```bash
@@ -96,10 +109,10 @@ npm run build
 ```text
 prisma/                 schema dan seed
 public/uploads/         penyimpanan file lokal development
-docs/                   dokumentasi Phase 1
+docs/                   dokumentasi Phase 1, Phase 2, dan landing page
 src/app/                App Router pages dan Server Actions
 src/components/         layout dan UI reusable
-src/domain/             interface domain
+src/domain/             domain pricing, orders, payments, storage
 src/infrastructure/     implementasi storage lokal
 src/lib/                auth, validation, formatter, prisma, constants
 src/services/           service classes business logic

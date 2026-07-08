@@ -33,6 +33,13 @@ enum AuditAction {
   ACTIVATE
   DEACTIVATE
   UPLOAD
+  STATUS_CHANGE
+  PAYMENT_RECORDED
+  PAYMENT_VERIFIED
+  PAYMENT_REJECTED
+  CANCEL
+  COMPLETE
+  PRINT
 }
 
 enum ServiceType {
@@ -50,23 +57,74 @@ enum FileCategory {
   PAYMENT_QR
   BUSINESS_STAMP
   USER_AVATAR
+  ORDER_ATTACHMENT
   OTHER
 }
 
+enum OrderStatus {
+  DRAFT
+  RECEIVED
+  WASHING
+  DRYING
+  IRONING
+  READY
+  COMPLETED
+  CANCELLED
+}
+
+enum OrderPaymentStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+}
+
+enum PaymentStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  CASH
+  BANK_TRANSFER
+  EWALLET
+}
+
+enum OrderAttachmentCategory {
+  RECEIVED_CONDITION
+  DAMAGE
+  BEFORE_PROCESS
+  AFTER_PROCESS
+  PAYMENT_PROOF
+  OTHER
+}
+
+enum DiscountType {
+  FIXED
+  PERCENTAGE
+}
+
 model User {
-  id           Int         @id @default(autoincrement())
-  name         String
-  email        String      @unique
-  passwordHash String
-  role         UserRole
-  status       UserStatus  @default(ACTIVE)
-  avatarPath   String?
-  lastLoginAt  DateTime?
-  createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @updatedAt
-  sessions     Session[]
-  auditLogs    AuditLog[]
-  fileAssets   FileAsset[]
+  id                       Int                  @id @default(autoincrement())
+  name                     String
+  email                    String               @unique
+  passwordHash             String
+  role                     UserRole
+  status                   UserStatus           @default(ACTIVE)
+  avatarPath               String?
+  lastLoginAt              DateTime?
+  createdAt                DateTime             @default(now())
+  updatedAt                DateTime             @updatedAt
+  sessions                 Session[]
+  auditLogs                AuditLog[]
+  fileAssets               FileAsset[]
+  createdOrders            Order[]              @relation("OrderCreatedBy")
+  updatedOrders            Order[]              @relation("OrderUpdatedBy")
+  statusChanges            OrderStatusHistory[] @relation("OrderStatusChangedBy")
+  uploadedOrderAttachments OrderAttachment[]    @relation("OrderAttachmentUploadedBy")
+  recordedPayments         Payment[]            @relation("PaymentRecordedBy")
+  verifiedPayments         Payment[]            @relation("PaymentVerifiedBy")
 
   @@index([role])
   @@index([status])
@@ -113,6 +171,7 @@ model Customer {
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+  orders       Order[]
 
   @@index([phone])
   @@index([isActive])
@@ -131,6 +190,7 @@ model LaundryService {
   isActive      Boolean     @default(true)
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
+  orderItems    OrderItem[]
 
   @@index([serviceType])
   @@index([unit])
@@ -139,16 +199,17 @@ model LaundryService {
 }
 
 model FileAsset {
-  id           Int          @id @default(autoincrement())
-  originalName String
-  storedName   String       @unique
-  path         String       @unique
-  mimeType     String
-  sizeBytes    Int
-  category     FileCategory
-  uploadedById Int
-  createdAt    DateTime     @default(now())
-  uploadedBy   User         @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+  id               Int               @id @default(autoincrement())
+  originalName     String
+  storedName       String            @unique
+  path             String            @unique
+  mimeType         String
+  sizeBytes        Int
+  category         FileCategory
+  uploadedById     Int
+  createdAt        DateTime          @default(now())
+  uploadedBy       User              @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+  orderAttachments OrderAttachment[]
 
   @@index([category])
   @@index([uploadedById])
@@ -171,4 +232,122 @@ model AuditLog {
   @@index([action])
   @@index([entityType])
   @@index([createdAt])
+}
+
+model Order {
+  id                    Int                  @id @default(autoincrement())
+  invoiceNumber         String               @unique
+  customerId            Int
+  status                OrderStatus          @default(RECEIVED)
+  paymentStatus         OrderPaymentStatus   @default(UNPAID)
+  subtotal              Int
+  discountType          DiscountType?
+  discountValue         Int?
+  discountAmount        Int                  @default(0)
+  totalAmount           Int
+  paidAmount            Int                  @default(0)
+  remainingAmount       Int
+  receivedAt            DateTime             @default(now())
+  estimatedCompletionAt DateTime
+  completedAt           DateTime?
+  cancelledAt           DateTime?
+  notes                 String?
+  createdById           Int
+  updatedById           Int?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  customer              Customer             @relation(fields: [customerId], references: [id])
+  createdBy             User                 @relation("OrderCreatedBy", fields: [createdById], references: [id])
+  updatedBy             User?                @relation("OrderUpdatedBy", fields: [updatedById], references: [id])
+  items                 OrderItem[]
+  statusHistory         OrderStatusHistory[]
+  attachments           OrderAttachment[]
+  payments              Payment[]
+
+  @@index([invoiceNumber])
+  @@index([customerId])
+  @@index([status])
+  @@index([paymentStatus])
+  @@index([receivedAt])
+  @@index([estimatedCompletionAt])
+  @@index([createdById])
+}
+
+model OrderItem {
+  id          Int            @id @default(autoincrement())
+  orderId     Int
+  serviceId   Int
+  description String?
+  quantity    Int?
+  weightKg    Float?
+  unitPrice   Int
+  subtotal    Int
+  notes       String?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  order       Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  service     LaundryService @relation(fields: [serviceId], references: [id])
+
+  @@index([orderId])
+  @@index([serviceId])
+}
+
+model OrderStatusHistory {
+  id             Int          @id @default(autoincrement())
+  orderId        Int
+  previousStatus OrderStatus?
+  newStatus      OrderStatus
+  changedById    Int
+  notes          String?
+  createdAt      DateTime     @default(now())
+  order          Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  changedBy      User         @relation("OrderStatusChangedBy", fields: [changedById], references: [id])
+
+  @@index([orderId])
+  @@index([changedById])
+  @@index([createdAt])
+}
+
+model OrderAttachment {
+  id           Int                     @id @default(autoincrement())
+  orderId      Int
+  fileAssetId  Int
+  category     OrderAttachmentCategory
+  description  String?
+  uploadedById Int
+  createdAt    DateTime                @default(now())
+  order        Order                   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fileAsset    FileAsset               @relation(fields: [fileAssetId], references: [id])
+  uploadedBy   User                    @relation("OrderAttachmentUploadedBy", fields: [uploadedById], references: [id])
+
+  @@index([orderId])
+  @@index([category])
+  @@index([uploadedById])
+}
+
+model Payment {
+  id              Int           @id @default(autoincrement())
+  paymentCode     String        @unique
+  orderId         Int
+  method          PaymentMethod
+  amount          Int
+  status          PaymentStatus @default(PENDING)
+  referenceNumber String?
+  notes           String?
+  recordedById    Int
+  verifiedById    Int?
+  verifiedAt      DateTime?
+  rejectedAt      DateTime?
+  rejectionReason String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  order           Order         @relation(fields: [orderId], references: [id])
+  recordedBy      User          @relation("PaymentRecordedBy", fields: [recordedById], references: [id])
+  verifiedBy      User?         @relation("PaymentVerifiedBy", fields: [verifiedById], references: [id])
+
+  @@index([orderId])
+  @@index([status])
+  @@index([method])
+  @@index([createdAt])
+  @@index([recordedById])
 }

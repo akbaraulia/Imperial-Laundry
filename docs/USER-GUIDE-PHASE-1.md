@@ -61,6 +61,10 @@ SVG, HTML, JavaScript, PHP, file kosong, dan file melebihi batas konfigurasi aka
 
 OWNER dan ADMIN dapat membuka `Audit Log`. Data bersifat read-only dan dapat difilter berdasarkan aksi, entitas, pengguna, dan tanggal.
 
+## Lanjut ke Phase 2
+
+Panduan pesanan, pembayaran, lampiran, dan invoice tersedia di `docs/USER-GUIDE-PHASE-2.md`.
+
 ## Prisma Studio
 
 Jalankan:

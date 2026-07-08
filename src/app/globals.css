@@ -3,6 +3,10 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --landing-navy: #0b1736;
+  --landing-blue: #1d4ed8;
+  --landing-ivory: #f8f6f0;
+  --landing-gold: #c4a052;
 }
 
 @theme inline {
@@ -21,4 +25,68 @@ input,
 select,
 textarea {
   font: inherit;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+.landing-hero-sheen {
+  background:
+    radial-gradient(circle at 15% 20%, rgba(29, 78, 216, 0.3), transparent 30%),
+    radial-gradient(circle at 82% 28%, rgba(196, 160, 82, 0.16), transparent 28%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.07), transparent 45%);
+}
+
+.landing-fade-up {
+  animation: landing-fade-up 640ms ease-out both;
+}
+
+.landing-fade-up-delay {
+  animation: landing-fade-up 780ms ease-out 120ms both;
+}
+
+@keyframes landing-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .landing-fade-up,
+  .landing-fade-up-delay {
+    animation: none;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+
+  aside,
+  header,
+  nav,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  .invoice-paper {
+    border: 0 !important;
+    box-shadow: none !important;
+  }
 }

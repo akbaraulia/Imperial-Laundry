@@ -4,11 +4,12 @@ export type NavigationItem = {
   label: string;
   href: string;
   permission: Permission;
-  iconKey: "dashboard" | "customers" | "services" | "business" | "users" | "audit";
+  iconKey: "dashboard" | "orders" | "customers" | "services" | "business" | "users" | "audit";
 };
 
 export const navigationItems: NavigationItem[] = [
   { label: "Dashboard", href: "/dashboard", permission: PERMISSIONS.VIEW_DASHBOARD, iconKey: "dashboard" },
+  { label: "Pesanan", href: "/orders", permission: PERMISSIONS.VIEW_ORDERS, iconKey: "orders" },
   { label: "Pelanggan", href: "/customers", permission: PERMISSIONS.VIEW_CUSTOMERS, iconKey: "customers" },
   { label: "Layanan Laundry", href: "/services", permission: PERMISSIONS.VIEW_SERVICES, iconKey: "services" },
   { label: "Profil Bisnis", href: "/business-profile", permission: PERMISSIONS.MANAGE_BUSINESS_PROFILE, iconKey: "business" },

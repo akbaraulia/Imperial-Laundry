@@ -52,6 +52,30 @@ export class StorageError extends AppError {
   }
 }
 
+export class InvalidOrderStateError extends AppError {
+  constructor(message: string) {
+    super("VALIDATION", message);
+  }
+}
+
+export class InvalidStatusTransitionError extends AppError {
+  constructor(message: string) {
+    super("VALIDATION", message);
+  }
+}
+
+export class PaymentExceedsBalanceError extends AppError {
+  constructor(message = "Jumlah pembayaran melebihi sisa tagihan.") {
+    super("VALIDATION", message);
+  }
+}
+
+export class OrderLockedError extends AppError {
+  constructor(message = "Pesanan tidak dapat diubah pada status saat ini.") {
+    super("AUTHORIZATION", message);
+  }
+}
+
 export function getUserSafeErrorMessage(error: unknown) {
   if (error instanceof AppError) {
     return error.message;

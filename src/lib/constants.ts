@@ -7,6 +7,12 @@ export const UPLOAD_DIRECTORIES = {
   paymentQr: "business/payment-qr",
   businessStamp: "business/stamp",
   userAvatar: "users/avatar",
+  orderReceivedCondition: "orders/received-condition",
+  orderDamage: "orders/damage",
+  orderBeforeProcess: "orders/before-process",
+  orderAfterProcess: "orders/after-process",
+  orderPaymentProof: "orders/payment-proof",
+  orderOther: "orders/other",
 } as const;
 
 export function getSessionCookieName() {

@@ -42,3 +42,8 @@ export function formatFileSize(sizeBytes: number) {
   if (sizeBytes < 1024 * 1024) return `${(sizeBytes / 1024).toFixed(1).replace(".", ",")} KB`;
   return `${(sizeBytes / (1024 * 1024)).toFixed(1).replace(".", ",")} MB`;
 }
+
+export function formatWeightKg(value: number | null | undefined) {
+  if (value == null) return "-";
+  return `${new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 }).format(value)} kg`;
+}

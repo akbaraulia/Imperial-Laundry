@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { Gauge, History, Settings, Shirt, Store, Users } from "lucide-react";
+import { ClipboardList, Gauge, History, Settings, Shirt, Store, Users } from "lucide-react";
 import { usePathname } from "next/navigation";
 import type { NavigationItem } from "@/components/layout/navigation";
 
 const icons = {
   dashboard: Gauge,
+  orders: ClipboardList,
   customers: Users,
   services: Shirt,
   business: Store,

@@ -73,3 +73,31 @@ Project ini monolitik: UI, Server Actions, service classes, Prisma, dan auth ber
 - Upload: `src/domain/storage/FileStorage.ts`, `src/infrastructure/storage/LocalFileStorage.ts`, `src/services/FileAssetService.ts`
 - Services: `src/services/*`
 - Server Actions: `src/app/actions/*`
+
+## Phase 2 Pricing Abstraction
+
+Phase 2 menambahkan kalkulasi harga berbasis strategi di `src/domain/pricing`.
+
+```ts
+export interface PriceCalculator {
+  calculate(input: PriceCalculationInput): PriceCalculationResult;
+}
+```
+
+`KilogramPriceCalculator` menghitung `weightKg x unitPrice`, sedangkan `PiecePriceCalculator` menghitung `quantity x unitPrice`. `PricingFactory` memilih implementasi berdasarkan `LaundryService.unit`.
+
+```ts
+export class PricingFactory {
+  static create(unit: ServiceUnit): PriceCalculator {
+    return unit === "KILOGRAM" ? new KilogramPriceCalculator() : new PiecePriceCalculator();
+  }
+}
+```
+
+Harga layanan Express tidak dikalikan lagi karena `LaundryService.price` sudah dianggap sebagai tarif final layanan tersebut. `serviceType` dipakai untuk label dan operasional.
+
+## Phase 2 Order And Payment Domain
+
+`OrderStatusManager` di `src/domain/orders/OrderStatusManager.ts` mengatur transisi status dan terminal state. `PaymentSummaryCalculator` di `src/domain/payments/PaymentSummaryCalculator.ts` hanya menghitung pembayaran `VERIFIED`.
+
+`LaundryOrderService` menyimpan snapshot `unitPrice` dan `subtotal` pada `OrderItem`, sehingga perubahan harga layanan tidak mengubah histori transaksi. `PaymentService` mengenkapsulasi pencatatan, verifikasi, penolakan, pembatalan, dan rekalkulasi status pembayaran.
