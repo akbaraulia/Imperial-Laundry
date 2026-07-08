@@ -13,6 +13,12 @@ export const UPLOAD_DIRECTORIES = {
   orderAfterProcess: "orders/after-process",
   orderPaymentProof: "orders/payment-proof",
   orderOther: "orders/other",
+  complaintCustomerEvidence: "complaints/customer-evidence",
+  complaintDamageEvidence: "complaints/damage-evidence",
+  complaintStaffEvidence: "complaints/staff-evidence",
+  complaintResolutionEvidence: "complaints/resolution-evidence",
+  complaintCompensationDocument: "complaints/compensation-document",
+  complaintOther: "complaints/other",
 } as const;
 
 export function getSessionCookieName() {

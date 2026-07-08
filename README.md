@@ -1,6 +1,6 @@
 # Laundry Management System
 
-Laundry Management System adalah aplikasi monolitik Next.js untuk operasional internal bisnis laundry. Phase 1 berfokus pada fondasi sistem. Phase 2 menambahkan operasi inti laundry: pesanan, item layanan, workflow status, lampiran kondisi, pembayaran, invoice, dan dashboard operasional.
+Laundry Management System adalah aplikasi monolitik Next.js untuk operasional internal bisnis laundry. Phase 1 berfokus pada fondasi sistem. Phase 2 menambahkan operasi inti laundry. Phase 3 melengkapi sistem dengan komplain, notifikasi internal, timeline operasional, laporan, CSV export, business-rule hardening, dan dokumentasi final.
 
 ## Fitur Phase 1
 
@@ -109,14 +109,40 @@ npm run build
 ```text
 prisma/                 schema dan seed
 public/uploads/         penyimpanan file lokal development
-docs/                   dokumentasi Phase 1, Phase 2, dan landing page
-src/app/                App Router pages dan Server Actions
+docs/                   dokumentasi Phase 1, Phase 2, Phase 3, final system, dan landing page
+src/app/                App Router pages, Route Handlers, dan Server Actions
 src/components/         layout dan UI reusable
-src/domain/             domain pricing, orders, payments, storage
+src/domain/             domain pricing, orders, payments, complaints, reports, timeline, storage
 src/infrastructure/     implementasi storage lokal
 src/lib/                auth, validation, formatter, prisma, constants
 src/services/           service classes business logic
 tests/                  test logic murni
+```
+
+## Dokumentasi Final
+
+- `docs/PHASE-3.md`
+- `docs/FINAL-SYSTEM-DOCUMENTATION.md`
+- `docs/USER-GUIDE.md`
+- `docs/TESTING.md`
+- `docs/ERD.md`
+- `docs/DEMO-SCENARIO.md`
+- `docs/BUSINESS-RULES.md`
+- `docs/PERMISSION-MATRIX.md`
+
+## Final Verification
+
+```bash
+npm install
+npx prisma format
+npx prisma validate
+npx prisma generate
+npx prisma migrate dev --name phase_3_management_intelligence
+npm run db:seed
+npm run test
+npm run typecheck
+npm run lint
+npm run build
 ```
 
 ## Upload Storage

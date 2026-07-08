@@ -1,6 +1,11 @@
 import type {
   AuditAction,
+  ComplaintAttachmentCategory,
+  ComplaintCategory,
+  ComplaintPriority,
+  ComplaintStatus,
   FileCategory,
+  NotificationType,
   OrderAttachmentCategory,
   OrderPaymentStatus,
   OrderStatus,
@@ -45,6 +50,13 @@ export function auditActionLabel(action: AuditAction) {
     CANCEL: "Batalkan",
     COMPLETE: "Selesaikan",
     PRINT: "Cetak",
+    ASSIGN: "Tugaskan",
+    RESOLVE: "Selesaikan Komplain",
+    REJECT: "Tolak",
+    APPROVE: "Setujui",
+    EXPORT: "Ekspor",
+    OVERRIDE: "Override",
+    ARCHIVE: "Arsipkan",
   }[action];
 }
 
@@ -56,6 +68,7 @@ export function fileCategoryLabel(category: FileCategory) {
     USER_AVATAR: "Avatar Pengguna",
     OTHER: "Lainnya",
     ORDER_ATTACHMENT: "Lampiran Pesanan",
+    COMPLAINT_ATTACHMENT: "Lampiran Komplain",
   }[category];
 }
 
@@ -106,4 +119,65 @@ export function orderAttachmentCategoryLabel(category: OrderAttachmentCategory) 
     PAYMENT_PROOF: "Bukti Pembayaran",
     OTHER: "Lainnya",
   }[category];
+}
+
+export function complaintCategoryLabel(category: ComplaintCategory) {
+  return {
+    LOST_ITEM: "Barang Hilang",
+    DAMAGED_ITEM: "Barang Rusak",
+    STAIN_REMAINS: "Noda Masih Ada",
+    COLOR_FADED: "Warna Pudar",
+    LATE_COMPLETION: "Terlambat Selesai",
+    WRONG_SERVICE: "Salah Layanan",
+    PAYMENT_ISSUE: "Masalah Pembayaran",
+    STAFF_SERVICE: "Layanan Staf",
+    OTHER: "Lainnya",
+  }[category];
+}
+
+export function complaintPriorityLabel(priority: ComplaintPriority) {
+  return {
+    LOW: "Rendah",
+    MEDIUM: "Sedang",
+    HIGH: "Tinggi",
+    CRITICAL: "Kritis",
+  }[priority];
+}
+
+export function complaintStatusLabel(status: ComplaintStatus) {
+  return {
+    OPEN: "Terbuka",
+    ASSIGNED: "Ditugaskan",
+    INVESTIGATING: "Investigasi",
+    WAITING_CUSTOMER: "Menunggu Pelanggan",
+    RESOLVED: "Selesai",
+    REJECTED: "Ditolak",
+    CANCELLED: "Dibatalkan",
+  }[status];
+}
+
+export function complaintAttachmentCategoryLabel(category: ComplaintAttachmentCategory) {
+  return {
+    CUSTOMER_EVIDENCE: "Bukti Pelanggan",
+    DAMAGE_EVIDENCE: "Bukti Kerusakan",
+    STAFF_EVIDENCE: "Bukti Staf",
+    RESOLUTION_EVIDENCE: "Bukti Penyelesaian",
+    COMPENSATION_DOCUMENT: "Dokumen Kompensasi",
+    OTHER: "Lainnya",
+  }[category];
+}
+
+export function notificationTypeLabel(type: NotificationType) {
+  return {
+    ORDER_OVERDUE: "Pesanan Terlambat",
+    ORDER_READY: "Pesanan Siap",
+    PAYMENT_PENDING: "Pembayaran Menunggu",
+    PAYMENT_VERIFIED: "Pembayaran Terverifikasi",
+    PAYMENT_REJECTED: "Pembayaran Ditolak",
+    COMPLAINT_CREATED: "Komplain Baru",
+    COMPLAINT_ASSIGNED: "Komplain Ditugaskan",
+    COMPLAINT_HIGH_PRIORITY: "Komplain Prioritas Tinggi",
+    COMPLAINT_RESOLVED: "Komplain Selesai",
+    SYSTEM: "Sistem",
+  }[type];
 }

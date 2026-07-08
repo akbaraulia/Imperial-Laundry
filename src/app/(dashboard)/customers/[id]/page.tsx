@@ -20,12 +20,16 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
     include: { orders: { orderBy: { receivedAt: "desc" }, take: 10 } },
   });
   if (!customer) notFound();
-  const [totalOrders, activeOrders, completedOrders, spending, outstanding] = await Promise.all([
+  const [totalOrders, activeOrders, completedOrders, spending, outstanding, totalComplaints, openComplaints, resolvedComplaints, compensation] = await Promise.all([
     prisma.order.count({ where: { customerId: customer.id } }),
     prisma.order.count({ where: { customerId: customer.id, status: { in: ["RECEIVED", "WASHING", "DRYING", "IRONING", "READY"] } } }),
     prisma.order.count({ where: { customerId: customer.id, status: "COMPLETED" } }),
     prisma.payment.aggregate({ where: { order: { customerId: customer.id }, status: "VERIFIED" }, _sum: { amount: true } }),
     prisma.order.aggregate({ where: { customerId: customer.id, paymentStatus: { in: ["UNPAID", "PARTIALLY_PAID"] } }, _sum: { remainingAmount: true } }),
+    prisma.complaint.count({ where: { customerId: customer.id } }),
+    prisma.complaint.count({ where: { customerId: customer.id, status: { notIn: ["RESOLVED", "REJECTED", "CANCELLED"] } } }),
+    prisma.complaint.count({ where: { customerId: customer.id, status: "RESOLVED" } }),
+    prisma.complaint.aggregate({ where: { customerId: customer.id }, _sum: { compensationAmount: true } }),
   ]);
   const canManage = hasPermission(user, PERMISSIONS.MANAGE_CUSTOMERS);
   return (
@@ -62,6 +66,10 @@ export default async function CustomerDetailPage({ params }: { params: Promise<{
             { label: "Pesanan Selesai", value: completedOrders },
             { label: "Total Belanja Terverifikasi", value: formatRupiah(spending._sum.amount ?? 0) },
             { label: "Sisa Tagihan", value: formatRupiah(outstanding._sum.remainingAmount ?? 0) },
+            { label: "Total Komplain", value: totalComplaints },
+            { label: "Komplain Terbuka", value: openComplaints },
+            { label: "Komplain Selesai", value: resolvedComplaints },
+            { label: "Total Kompensasi", value: formatRupiah(compensation._sum.compensationAmount ?? 0) },
           ]} />
           {customer.orders.length ? (
             <Table>

@@ -24,7 +24,7 @@ export default async function EditBusinessProfilePage({
       <Card>
         <CardHeader title="Form Profil" description="Perubahan akan tercatat pada audit log." />
         <CardContent>
-          <form action={updateBusinessProfileAction} className="grid gap-5" encType="multipart/form-data">
+          <form action={updateBusinessProfileAction} className="grid gap-5">
             <FormError message={error ? decodeURIComponent(error) : null} />
             <div className="grid gap-4 md:grid-cols-2">
               <Field label="Nama bisnis"><Input name="businessName" required defaultValue={profile.businessName} /></Field>

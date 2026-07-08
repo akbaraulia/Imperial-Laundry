@@ -40,6 +40,13 @@ enum AuditAction {
   CANCEL
   COMPLETE
   PRINT
+  ASSIGN
+  RESOLVE
+  REJECT
+  APPROVE
+  EXPORT
+  OVERRIDE
+  ARCHIVE
 }
 
 enum ServiceType {
@@ -58,6 +65,7 @@ enum FileCategory {
   BUSINESS_STAMP
   USER_AVATAR
   ORDER_ATTACHMENT
+  COMPLAINT_ATTACHMENT
   OTHER
 }
 
@@ -105,26 +113,94 @@ enum DiscountType {
   PERCENTAGE
 }
 
+enum ComplaintCategory {
+  LOST_ITEM
+  DAMAGED_ITEM
+  STAIN_REMAINS
+  COLOR_FADED
+  LATE_COMPLETION
+  WRONG_SERVICE
+  PAYMENT_ISSUE
+  STAFF_SERVICE
+  OTHER
+}
+
+enum ComplaintPriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum ComplaintStatus {
+  OPEN
+  ASSIGNED
+  INVESTIGATING
+  WAITING_CUSTOMER
+  RESOLVED
+  REJECTED
+  CANCELLED
+}
+
+enum ComplaintAttachmentCategory {
+  CUSTOMER_EVIDENCE
+  DAMAGE_EVIDENCE
+  STAFF_EVIDENCE
+  RESOLUTION_EVIDENCE
+  COMPENSATION_DOCUMENT
+  OTHER
+}
+
+enum NotificationType {
+  ORDER_OVERDUE
+  ORDER_READY
+  PAYMENT_PENDING
+  PAYMENT_VERIFIED
+  PAYMENT_REJECTED
+  COMPLAINT_CREATED
+  COMPLAINT_ASSIGNED
+  COMPLAINT_HIGH_PRIORITY
+  COMPLAINT_RESOLVED
+  SYSTEM
+}
+
+enum NotificationReferenceType {
+  ORDER
+  PAYMENT
+  COMPLAINT
+  CUSTOMER
+  SERVICE
+  USER
+  SYSTEM
+}
+
 model User {
-  id                       Int                  @id @default(autoincrement())
+  id                       Int                   @id @default(autoincrement())
   name                     String
-  email                    String               @unique
+  email                    String                @unique
   passwordHash             String
   role                     UserRole
-  status                   UserStatus           @default(ACTIVE)
+  status                   UserStatus            @default(ACTIVE)
   avatarPath               String?
   lastLoginAt              DateTime?
-  createdAt                DateTime             @default(now())
-  updatedAt                DateTime             @updatedAt
+  createdAt                DateTime              @default(now())
+  updatedAt                DateTime              @updatedAt
   sessions                 Session[]
   auditLogs                AuditLog[]
   fileAssets               FileAsset[]
-  createdOrders            Order[]              @relation("OrderCreatedBy")
-  updatedOrders            Order[]              @relation("OrderUpdatedBy")
-  statusChanges            OrderStatusHistory[] @relation("OrderStatusChangedBy")
-  uploadedOrderAttachments OrderAttachment[]    @relation("OrderAttachmentUploadedBy")
-  recordedPayments         Payment[]            @relation("PaymentRecordedBy")
-  verifiedPayments         Payment[]            @relation("PaymentVerifiedBy")
+  createdOrders            Order[]               @relation("OrderCreatedBy")
+  updatedOrders            Order[]               @relation("OrderUpdatedBy")
+  statusChanges            OrderStatusHistory[]  @relation("OrderStatusChangedBy")
+  uploadedOrderAttachments OrderAttachment[]     @relation("OrderAttachmentUploadedBy")
+  recordedPayments         Payment[]             @relation("PaymentRecordedBy")
+  verifiedPayments         Payment[]             @relation("PaymentVerifiedBy")
+  createdComplaints        Complaint[]           @relation("ComplaintCreatedBy")
+  assignedComplaints       Complaint[]           @relation("ComplaintAssignedTo")
+  handledComplaints        Complaint[]           @relation("ComplaintHandledBy")
+  approvedCompensations    Complaint[]           @relation("ComplaintCompensationApprovedBy")
+  complaintHistory         ComplaintHistory[]    @relation("ComplaintHistoryChangedBy")
+  uploadedComplaintFiles   ComplaintAttachment[] @relation("ComplaintAttachmentUploadedBy")
+  notifications            Notification[]
 
   @@index([role])
   @@index([status])
@@ -161,17 +237,18 @@ model BusinessProfile {
 }
 
 model Customer {
-  id           Int      @id @default(autoincrement())
-  customerCode String   @unique
+  id           Int         @id @default(autoincrement())
+  customerCode String      @unique
   name         String
   phone        String
   email        String?
   address      String?
   notes        String?
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  isActive     Boolean     @default(true)
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
   orders       Order[]
+  complaints   Complaint[]
 
   @@index([phone])
   @@index([isActive])
@@ -199,17 +276,18 @@ model LaundryService {
 }
 
 model FileAsset {
-  id               Int               @id @default(autoincrement())
-  originalName     String
-  storedName       String            @unique
-  path             String            @unique
-  mimeType         String
-  sizeBytes        Int
-  category         FileCategory
-  uploadedById     Int
-  createdAt        DateTime          @default(now())
-  uploadedBy       User              @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
-  orderAttachments OrderAttachment[]
+  id                   Int                   @id @default(autoincrement())
+  originalName         String
+  storedName           String                @unique
+  path                 String                @unique
+  mimeType             String
+  sizeBytes            Int
+  category             FileCategory
+  uploadedById         Int
+  createdAt            DateTime              @default(now())
+  uploadedBy           User                  @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+  orderAttachments     OrderAttachment[]
+  complaintAttachments ComplaintAttachment[]
 
   @@index([category])
   @@index([uploadedById])
@@ -263,6 +341,7 @@ model Order {
   statusHistory         OrderStatusHistory[]
   attachments           OrderAttachment[]
   payments              Payment[]
+  complaints            Complaint[]
 
   @@index([invoiceNumber])
   @@index([customerId])
@@ -350,4 +429,99 @@ model Payment {
   @@index([method])
   @@index([createdAt])
   @@index([recordedById])
+}
+
+model Complaint {
+  id                       Int                   @id @default(autoincrement())
+  complaintCode            String                @unique
+  orderId                  Int
+  customerId               Int
+  category                 ComplaintCategory
+  priority                 ComplaintPriority     @default(MEDIUM)
+  status                   ComplaintStatus       @default(OPEN)
+  title                    String
+  description              String
+  resolution               String?
+  compensationAmount       Int                   @default(0)
+  compensationApprovedById Int?
+  compensationApprovedAt   DateTime?
+  assignedToId             Int?
+  handledById              Int?
+  resolvedAt               DateTime?
+  rejectedAt               DateTime?
+  cancelledAt              DateTime?
+  createdById              Int
+  createdAt                DateTime              @default(now())
+  updatedAt                DateTime              @updatedAt
+  order                    Order                 @relation(fields: [orderId], references: [id])
+  customer                 Customer              @relation(fields: [customerId], references: [id])
+  createdBy                User                  @relation("ComplaintCreatedBy", fields: [createdById], references: [id])
+  assignedTo               User?                 @relation("ComplaintAssignedTo", fields: [assignedToId], references: [id])
+  handledBy                User?                 @relation("ComplaintHandledBy", fields: [handledById], references: [id])
+  compensationApprovedBy   User?                 @relation("ComplaintCompensationApprovedBy", fields: [compensationApprovedById], references: [id])
+  attachments              ComplaintAttachment[]
+  history                  ComplaintHistory[]
+
+  @@index([complaintCode])
+  @@index([orderId])
+  @@index([customerId])
+  @@index([category])
+  @@index([priority])
+  @@index([status])
+  @@index([assignedToId])
+  @@index([createdAt])
+  @@index([resolvedAt])
+}
+
+model ComplaintAttachment {
+  id           Int                         @id @default(autoincrement())
+  complaintId  Int
+  fileAssetId  Int
+  category     ComplaintAttachmentCategory
+  description  String?
+  uploadedById Int
+  createdAt    DateTime                    @default(now())
+  complaint    Complaint                   @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  fileAsset    FileAsset                   @relation(fields: [fileAssetId], references: [id])
+  uploadedBy   User                        @relation("ComplaintAttachmentUploadedBy", fields: [uploadedById], references: [id])
+
+  @@index([complaintId])
+  @@index([category])
+  @@index([uploadedById])
+}
+
+model ComplaintHistory {
+  id             Int              @id @default(autoincrement())
+  complaintId    Int
+  previousStatus ComplaintStatus?
+  newStatus      ComplaintStatus
+  changedById    Int
+  notes          String?
+  metadata       String?
+  createdAt      DateTime         @default(now())
+  complaint      Complaint        @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  changedBy      User             @relation("ComplaintHistoryChangedBy", fields: [changedById], references: [id])
+
+  @@index([complaintId])
+  @@index([changedById])
+  @@index([createdAt])
+}
+
+model Notification {
+  id            Int                        @id @default(autoincrement())
+  userId        Int
+  type          NotificationType
+  title         String
+  message       String
+  referenceType NotificationReferenceType?
+  referenceId   Int?
+  isRead        Boolean                    @default(false)
+  readAt        DateTime?
+  createdAt     DateTime                   @default(now())
+  user          User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([type])
+  @@index([isRead])
+  @@index([createdAt])
 }

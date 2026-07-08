@@ -82,8 +82,7 @@ Dashboard menampilkan pesanan hari ini, pesanan aktif, siap diambil, terlambat, 
 
 ## Phase 3 Extension Points
 
-- Komplain pelanggan.
-- Delivery internal.
-- Notifikasi.
-- Laporan lanjutan.
-- PDF export bila dibutuhkan.
+- Komplain pelanggan sudah diimplementasikan pada Phase 3.
+- Notifikasi internal sudah diimplementasikan pada Phase 3.
+- Laporan lanjutan dan CSV export sudah diimplementasikan pada Phase 3.
+- Delivery internal, marketplace, public tracking, dan payment gateway tetap di luar scope UAS ini.

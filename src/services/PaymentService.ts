@@ -3,11 +3,13 @@ import "server-only";
 import type { PaymentMethod, UserRole } from "@/generated/prisma/client";
 import { AuditAction } from "@/generated/prisma/client";
 import { PaymentSummaryCalculator } from "@/domain/payments/PaymentSummaryCalculator";
+import { PaymentPolicy } from "@/domain/payments/PaymentPolicy";
 import { extractDailySequence, generateDailyCode, formatDateForCode } from "@/lib/daily-code";
-import { ConflictError, NotFoundError, PaymentExceedsBalanceError, ValidationError } from "@/lib/errors/AppError";
+import { ConflictError, NotFoundError, ValidationError } from "@/lib/errors/AppError";
 import { prisma } from "@/lib/prisma";
 import { paymentSchema, rejectPaymentSchema } from "@/lib/validation/payment";
 import { AuditLogService } from "@/services/AuditLogService";
+import { NotificationService } from "@/services/NotificationService";
 import { OrderAttachmentService } from "@/services/OrderAttachmentService";
 
 type Actor = { id: number; role: UserRole };
@@ -16,13 +18,14 @@ export class PaymentService {
   private auditLogService = new AuditLogService();
   private summaryCalculator = new PaymentSummaryCalculator();
   private attachmentService = new OrderAttachmentService();
+  private paymentPolicy = new PaymentPolicy();
+  private notificationService = new NotificationService();
 
   async record(orderId: number, input: unknown, proofFile: File | null, actor: Actor) {
     const data = paymentSchema.parse(input);
     const order = await prisma.order.findUnique({ where: { id: orderId }, include: { payments: true } });
     if (!order) throw new NotFoundError("Pesanan tidak ditemukan.");
-    if (order.status === "CANCELLED") throw new ValidationError("Pembayaran tidak dapat dicatat untuk pesanan batal.");
-    if (data.amount > order.remainingAmount) throw new PaymentExceedsBalanceError();
+    this.paymentPolicy.assertCanRecord(order.status, data.amount, order.remainingAmount);
     if ((data.method === "BANK_TRANSFER" || data.method === "EWALLET") && !proofFile) {
       throw new ValidationError("Bukti pembayaran wajib diunggah untuk transfer atau e-wallet.");
     }
@@ -67,6 +70,16 @@ export class PaymentService {
       metadata: { invoiceNumber: order.invoiceNumber, paymentCode: payment.paymentCode, amount: payment.amount, status: payment.status },
     });
 
+    if (payment.status === "PENDING") {
+      await this.notificationService.notifyRole(["OWNER", "ADMIN", "CASHIER"], {
+        type: "PAYMENT_PENDING",
+        title: "Pembayaran menunggu verifikasi",
+        message: `${payment.paymentCode} menunggu verifikasi.`,
+        referenceType: "ORDER",
+        referenceId: orderId,
+      });
+    }
+
     return payment;
   }
 
@@ -88,6 +101,13 @@ export class PaymentService {
       description: `Memverifikasi pembayaran ${payment.paymentCode}.`,
       metadata: { invoiceNumber: payment.order.invoiceNumber, paymentCode: payment.paymentCode, amount: payment.amount },
     });
+    await this.notificationService.notifyRole(["OWNER", "ADMIN", "CASHIER"], {
+      type: "PAYMENT_VERIFIED",
+      title: "Pembayaran terverifikasi",
+      message: `${payment.paymentCode} untuk ${payment.order.invoiceNumber} sudah terverifikasi.`,
+      referenceType: "ORDER",
+      referenceId: payment.orderId,
+    });
     return updated;
   }
 
@@ -95,7 +115,7 @@ export class PaymentService {
     const data = rejectPaymentSchema.parse(input);
     const payment = await prisma.payment.findUnique({ where: { id: paymentId }, include: { order: true } });
     if (!payment) throw new NotFoundError("Pembayaran tidak ditemukan.");
-    if (payment.status !== "PENDING") throw new ValidationError("Hanya pembayaran menunggu yang dapat ditolak.");
+    this.paymentPolicy.assertCanReject(payment.status);
 
     const updated = await prisma.payment.update({
       where: { id: paymentId },
@@ -110,15 +130,20 @@ export class PaymentService {
       description: `Menolak pembayaran ${payment.paymentCode}.`,
       metadata: { invoiceNumber: payment.order.invoiceNumber, paymentCode: payment.paymentCode, reason: data.rejectionReason },
     });
+    await this.notificationService.notifyRole(["OWNER", "ADMIN", "CASHIER"], {
+      type: "PAYMENT_REJECTED",
+      title: "Pembayaran ditolak",
+      message: `${payment.paymentCode} untuk ${payment.order.invoiceNumber} ditolak.`,
+      referenceType: "ORDER",
+      referenceId: payment.orderId,
+    });
     return updated;
   }
 
   async cancel(paymentId: number, actor: Actor) {
     const payment = await prisma.payment.findUnique({ where: { id: paymentId }, include: { order: true } });
     if (!payment) throw new NotFoundError("Pembayaran tidak ditemukan.");
-    if (payment.status === "VERIFIED" && actor.role !== "OWNER" && actor.role !== "ADMIN") {
-      throw new ValidationError("Pembayaran terverifikasi hanya dapat dibatalkan OWNER atau ADMIN.");
-    }
+    this.paymentPolicy.assertMutable(payment.status);
     if (payment.status === "CANCELLED") throw new ValidationError("Pembayaran sudah dibatalkan.");
 
     const updated = await prisma.payment.update({ where: { id: paymentId }, data: { status: "CANCELLED" } });

@@ -1,6 +1,6 @@
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
 import { PrismaClient } from "../src/generated/prisma/client";
-import type { OrderPaymentStatus, PaymentMethod, PaymentStatus } from "../src/generated/prisma/client";
+import type { ComplaintCategory, ComplaintPriority, ComplaintStatus, OrderPaymentStatus, PaymentMethod, PaymentStatus } from "../src/generated/prisma/client";
 import { hashPassword } from "../src/lib/auth/password";
 
 const adapter = new PrismaBetterSqlite3({ url: process.env.DATABASE_URL || "file:./dev.db" });
@@ -270,12 +270,181 @@ async function seedOrders() {
   }
 }
 
+async function seedComplaintsAndNotifications() {
+  const users = await prisma.user.findMany();
+  const owner = users.find((user) => user.role === "OWNER") ?? users[0];
+  const admin = users.find((user) => user.role === "ADMIN") ?? owner;
+  const cashier = users.find((user) => user.role === "CASHIER") ?? admin;
+  const operator = users.find((user) => user.role === "OPERATOR") ?? admin;
+  const orders = await prisma.order.findMany({
+    where: { status: { notIn: ["DRAFT", "CANCELLED"] } },
+    include: { customer: true, payments: true },
+    orderBy: { receivedAt: "desc" },
+    take: 14,
+  });
+
+  const seeds: {
+    code: string;
+    orderIndex: number;
+    category: ComplaintCategory;
+    priority: ComplaintPriority;
+    status: ComplaintStatus;
+    title: string;
+    description: string;
+    compensationAmount: number;
+    assignedToId?: number;
+    approvedById?: number;
+    handledById?: number;
+    resolution?: string;
+  }[] = [
+    { code: "CMP-20260708-0001", orderIndex: 0, category: "LATE_COMPLETION", priority: "HIGH", status: "OPEN", title: "Pesanan terlambat selesai", description: "Pelanggan mengeluhkan pesanan belum siap sesuai estimasi.", compensationAmount: 0 },
+    { code: "CMP-20260708-0002", orderIndex: 1, category: "DAMAGED_ITEM", priority: "CRITICAL", status: "ASSIGNED", title: "Kancing jas rusak", description: "Kancing jas pelanggan rusak setelah proses dry cleaning.", compensationAmount: 175000, assignedToId: admin.id, approvedById: owner.id },
+    { code: "CMP-20260708-0003", orderIndex: 2, category: "STAIN_REMAINS", priority: "MEDIUM", status: "INVESTIGATING", title: "Noda masih terlihat", description: "Noda pada kemeja putih masih terlihat setelah pencucian.", compensationAmount: 25000, assignedToId: operator.id },
+    { code: "CMP-20260708-0004", orderIndex: 3, category: "PAYMENT_ISSUE", priority: "LOW", status: "WAITING_CUSTOMER", title: "Konfirmasi transfer ganda", description: "Pelanggan meminta pengecekan pembayaran yang dikirim dua kali.", compensationAmount: 0, assignedToId: cashier.id },
+    { code: "CMP-20260708-0005", orderIndex: 4, category: "WRONG_SERVICE", priority: "HIGH", status: "RESOLVED", title: "Salah paket layanan", description: "Pesanan regular tercatat sebagai express.", compensationAmount: 50000, assignedToId: admin.id, approvedById: admin.id, handledById: admin.id, resolution: "Selisih biaya dikompensasi dan data pesanan dijelaskan ke pelanggan." },
+    { code: "CMP-20260708-0006", orderIndex: 5, category: "COLOR_FADED", priority: "CRITICAL", status: "RESOLVED", title: "Warna kain pudar", description: "Pelanggan melaporkan warna blouse berubah setelah proses cuci.", compensationAmount: 250000, assignedToId: admin.id, approvedById: owner.id, handledById: owner.id, resolution: "Kompensasi disetujui OWNER dan pelanggan menerima penyelesaian." },
+    { code: "CMP-20260708-0007", orderIndex: 6, category: "STAFF_SERVICE", priority: "MEDIUM", status: "REJECTED", title: "Keluhan komunikasi staf", description: "Pelanggan merasa informasi estimasi kurang jelas.", compensationAmount: 0, assignedToId: admin.id, handledById: admin.id, resolution: "Keluhan ditolak karena bukti komunikasi menunjukkan estimasi sudah dikirim." },
+    { code: "CMP-20260708-0008", orderIndex: 7, category: "OTHER", priority: "LOW", status: "CANCELLED", title: "Komplain dibatalkan pelanggan", description: "Pelanggan membatalkan komplain setelah dilakukan pengecekan ulang.", compensationAmount: 0, assignedToId: cashier.id },
+    { code: "CMP-20260708-0009", orderIndex: 8, category: "LOST_ITEM", priority: "HIGH", status: "INVESTIGATING", title: "Kaos kaki tidak kembali", description: "Pelanggan melaporkan satu pasang kaos kaki tidak ditemukan.", compensationAmount: 30000, assignedToId: operator.id },
+    { code: "CMP-20260708-0010", orderIndex: 9, category: "DAMAGED_ITEM", priority: "HIGH", status: "RESOLVED", title: "Resleting celana rusak", description: "Resleting celana rusak saat barang dikembalikan.", compensationAmount: 75000, assignedToId: admin.id, approvedById: admin.id, handledById: admin.id, resolution: "Biaya perbaikan diganti dan pelanggan menerima hasil." },
+    { code: "CMP-20260708-0011", orderIndex: 10, category: "PAYMENT_ISSUE", priority: "MEDIUM", status: "ASSIGNED", title: "Status pembayaran belum berubah", description: "Pembayaran pelanggan belum muncul sebagai lunas.", compensationAmount: 0, assignedToId: cashier.id },
+    { code: "CMP-20260708-0012", orderIndex: 11, category: "STAIN_REMAINS", priority: "LOW", status: "OPEN", title: "Pemeriksaan ulang noda", description: "Pelanggan meminta pemeriksaan ulang noda kecil pada seragam.", compensationAmount: 0 },
+  ];
+
+  await prisma.notification.deleteMany({ where: { title: { startsWith: "Seed:" } } });
+
+  for (const [index, seed] of seeds.entries()) {
+    const order = orders[seed.orderIndex % orders.length];
+    const createdAt = addHours(order.receivedAt, 8 + index);
+    const approved = seed.approvedById ? addHours(createdAt, 2) : null;
+    const terminalAt = ["RESOLVED", "REJECTED", "CANCELLED"].includes(seed.status) ? addHours(createdAt, 8) : null;
+
+    const existing = await prisma.complaint.findUnique({ where: { complaintCode: seed.code } });
+    if (existing) {
+      await prisma.complaintHistory.deleteMany({ where: { complaintId: existing.id } });
+      await prisma.complaintAttachment.deleteMany({ where: { complaintId: existing.id } });
+    }
+
+    const complaint = await prisma.complaint.upsert({
+      where: { complaintCode: seed.code },
+      update: {
+        orderId: order.id,
+        customerId: order.customerId,
+        category: seed.category,
+        priority: seed.priority,
+        status: seed.status,
+        title: seed.title,
+        description: seed.description,
+        compensationAmount: seed.compensationAmount,
+        compensationApprovedById: seed.approvedById ?? null,
+        compensationApprovedAt: approved,
+        assignedToId: seed.assignedToId ?? null,
+        handledById: seed.handledById ?? null,
+        resolution: seed.resolution ?? null,
+        resolvedAt: seed.status === "RESOLVED" ? terminalAt : null,
+        rejectedAt: seed.status === "REJECTED" ? terminalAt : null,
+        cancelledAt: seed.status === "CANCELLED" ? terminalAt : null,
+        createdById: cashier.id,
+        createdAt,
+      },
+      create: {
+        complaintCode: seed.code,
+        orderId: order.id,
+        customerId: order.customerId,
+        category: seed.category,
+        priority: seed.priority,
+        status: seed.status,
+        title: seed.title,
+        description: seed.description,
+        compensationAmount: seed.compensationAmount,
+        compensationApprovedById: seed.approvedById ?? null,
+        compensationApprovedAt: approved,
+        assignedToId: seed.assignedToId ?? null,
+        handledById: seed.handledById ?? null,
+        resolution: seed.resolution ?? null,
+        resolvedAt: seed.status === "RESOLVED" ? terminalAt : null,
+        rejectedAt: seed.status === "REJECTED" ? terminalAt : null,
+        cancelledAt: seed.status === "CANCELLED" ? terminalAt : null,
+        createdById: cashier.id,
+        createdAt,
+      },
+    });
+
+    await prisma.complaintHistory.create({
+      data: {
+        complaintId: complaint.id,
+        previousStatus: null,
+        newStatus: "OPEN",
+        changedById: cashier.id,
+        notes: "Komplain seed dibuat.",
+        metadata: JSON.stringify({ invoiceNumber: order.invoiceNumber }),
+        createdAt,
+      },
+    });
+    if (seed.assignedToId) {
+      await prisma.complaintHistory.create({
+        data: {
+          complaintId: complaint.id,
+          previousStatus: "OPEN",
+          newStatus: "ASSIGNED",
+          changedById: admin.id,
+          notes: "Komplain seed ditugaskan.",
+          metadata: JSON.stringify({ assignedToId: seed.assignedToId }),
+          createdAt: addHours(createdAt, 1),
+        },
+      });
+    }
+    if (["INVESTIGATING", "WAITING_CUSTOMER", "RESOLVED", "REJECTED"].includes(seed.status)) {
+      await prisma.complaintHistory.create({
+        data: {
+          complaintId: complaint.id,
+          previousStatus: seed.assignedToId ? "ASSIGNED" : "OPEN",
+          newStatus: "INVESTIGATING",
+          changedById: seed.assignedToId ?? admin.id,
+          notes: "Investigasi komplain seed.",
+          createdAt: addHours(createdAt, 2),
+        },
+      });
+    }
+    if (seed.status === "WAITING_CUSTOMER") {
+      await prisma.complaintHistory.create({ data: { complaintId: complaint.id, previousStatus: "INVESTIGATING", newStatus: "WAITING_CUSTOMER", changedById: admin.id, notes: "Menunggu konfirmasi pelanggan.", createdAt: addHours(createdAt, 3) } });
+    }
+    if (seed.status === "RESOLVED") {
+      await prisma.complaintHistory.create({ data: { complaintId: complaint.id, previousStatus: "INVESTIGATING", newStatus: "RESOLVED", changedById: seed.handledById ?? admin.id, notes: seed.resolution, createdAt: terminalAt ?? addHours(createdAt, 8) } });
+    }
+    if (seed.status === "REJECTED") {
+      await prisma.complaintHistory.create({ data: { complaintId: complaint.id, previousStatus: "INVESTIGATING", newStatus: "REJECTED", changedById: seed.handledById ?? admin.id, notes: seed.resolution, createdAt: terminalAt ?? addHours(createdAt, 8) } });
+    }
+    if (seed.status === "CANCELLED") {
+      await prisma.complaintHistory.create({ data: { complaintId: complaint.id, previousStatus: "ASSIGNED", newStatus: "CANCELLED", changedById: admin.id, notes: "Komplain dibatalkan pelanggan.", createdAt: terminalAt ?? addHours(createdAt, 8) } });
+    }
+
+    const targets = seed.priority === "CRITICAL" ? [owner.id, admin.id] : [admin.id, seed.assignedToId ?? cashier.id];
+    for (const userId of [...new Set(targets)]) {
+      await prisma.notification.create({
+        data: {
+          userId,
+          type: seed.status === "RESOLVED" ? "COMPLAINT_RESOLVED" : seed.priority === "HIGH" || seed.priority === "CRITICAL" ? "COMPLAINT_HIGH_PRIORITY" : "COMPLAINT_CREATED",
+          title: `Seed: ${seed.title}`,
+          message: `${seed.code} terkait ${order.invoiceNumber}.`,
+          referenceType: "COMPLAINT",
+          referenceId: complaint.id,
+          isRead: index % 3 === 0,
+          readAt: index % 3 === 0 ? addHours(createdAt, 4) : null,
+          createdAt,
+        },
+      });
+    }
+  }
+}
+
 async function main() {
   await seedUsers();
   await seedBusinessProfile();
   await seedCustomers();
   await seedServices();
   await seedOrders();
+  await seedComplaintsAndNotifications();
 
   console.log("Seed selesai.");
   console.log("Akun login:");

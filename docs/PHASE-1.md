@@ -73,4 +73,4 @@ Direktori upload:
 
 ## Integrasi Phase 2
 
-Phase 2 sudah menambahkan pesanan laundry, pembayaran, invoice, lampiran, dan dashboard operasional. Komplain serta delivery masih menjadi titik pengembangan berikutnya.
+Phase 2 sudah menambahkan pesanan laundry, pembayaran, invoice, lampiran, dan dashboard operasional. Phase 3 melengkapi sistem dengan komplain, notifikasi, timeline operasional, laporan, CSV export, dan hardening aturan bisnis.

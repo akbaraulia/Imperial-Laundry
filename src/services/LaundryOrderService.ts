@@ -3,6 +3,7 @@ import "server-only";
 import type { DiscountType, OrderStatus, UserRole } from "@/generated/prisma/client";
 import { AuditAction } from "@/generated/prisma/client";
 import { InvoiceNumberGenerator } from "@/domain/orders/InvoiceNumberGenerator";
+import { OrderPolicy } from "@/domain/orders/OrderPolicy";
 import { OrderStatusManager } from "@/domain/orders/OrderStatusManager";
 import { DiscountCalculator } from "@/domain/pricing/DiscountCalculator";
 import { PricingFactory } from "@/domain/pricing/PricingFactory";
@@ -12,6 +13,7 @@ import { ConflictError, NotFoundError, OrderLockedError, ValidationError } from 
 import { prisma } from "@/lib/prisma";
 import { orderSchema, type OrderInput } from "@/lib/validation/order";
 import { AuditLogService } from "@/services/AuditLogService";
+import { NotificationService } from "@/services/NotificationService";
 
 type Actor = { id: number; role: UserRole };
 
@@ -30,8 +32,10 @@ export class LaundryOrderService {
   private auditLogService = new AuditLogService();
   private invoiceNumberGenerator = new InvoiceNumberGenerator();
   private statusManager = new OrderStatusManager();
+  private orderPolicy = new OrderPolicy();
   private discountCalculator = new DiscountCalculator();
   private paymentSummaryCalculator = new PaymentSummaryCalculator();
+  private notificationService = new NotificationService();
 
   async create(input: unknown, actor: Actor) {
     const data = orderSchema.parse(input);
@@ -100,9 +104,8 @@ export class LaundryOrderService {
     const data = orderSchema.parse(input);
     const current = await prisma.order.findUnique({ where: { id }, include: { payments: true } });
     if (!current) throw new NotFoundError("Pesanan tidak ditemukan.");
-    if (!this.statusManager.isEditable(current.status)) {
-      throw new OrderLockedError("Pesanan hanya dapat diubah pada status DRAFT atau DITERIMA.");
-    }
+    this.orderPolicy.assertCanEdit(current.status);
+    if (!this.statusManager.isEditable(current.status)) throw new OrderLockedError("Pesanan hanya dapat diubah pada status DRAFT atau DITERIMA.");
 
     const calculated = await this.calculateOrder(data);
     const summary = this.paymentSummaryCalculator.calculate({
@@ -159,10 +162,20 @@ export class LaundryOrderService {
     return order;
   }
 
-  async updateStatus(id: number, nextStatus: OrderStatus, notes: string | undefined, actor: Actor) {
+  async updateStatus(id: number, nextStatus: OrderStatus, notes: string | undefined, actor: Actor, overrideReason?: string) {
     const current = await prisma.order.findUnique({ where: { id } });
     if (!current) throw new NotFoundError("Pesanan tidak ditemukan.");
+    this.orderPolicy.assertCanChangeProductionStatus(current.status);
     this.statusManager.validateTransition(current.status, nextStatus, actor.role, notes);
+    if (nextStatus === "COMPLETED") {
+      this.orderPolicy.assertCanComplete({
+        status: current.status,
+        remainingAmount: current.remainingAmount,
+        actorRole: actor.role,
+        hasOverridePermission: actor.role === "OWNER" || actor.role === "ADMIN",
+        overrideReason,
+      });
+    }
 
     const order = await prisma.$transaction(async (tx) => {
       const updated = await tx.order.update({
@@ -180,7 +193,7 @@ export class LaundryOrderService {
           previousStatus: current.status,
           newStatus: nextStatus,
           changedById: actor.id,
-          notes,
+          notes: overrideReason ? `${notes ?? "Pesanan diselesaikan dengan override."} Alasan override: ${overrideReason}` : notes,
         },
       });
       return updated;
@@ -188,12 +201,31 @@ export class LaundryOrderService {
 
     await this.auditLogService.log({
       userId: actor.id,
-      action: nextStatus === "COMPLETED" ? AuditAction.COMPLETE : nextStatus === "CANCELLED" ? AuditAction.CANCEL : AuditAction.STATUS_CHANGE,
+      action: nextStatus === "COMPLETED" && current.remainingAmount > 0 ? AuditAction.OVERRIDE : nextStatus === "COMPLETED" ? AuditAction.COMPLETE : nextStatus === "CANCELLED" ? AuditAction.CANCEL : AuditAction.STATUS_CHANGE,
       entityType: "Order",
       entityId: id,
       description: `Mengubah status pesanan ${order.invoiceNumber}.`,
-      metadata: { invoiceNumber: order.invoiceNumber, previousStatus: current.status, newStatus: nextStatus },
+      metadata: { invoiceNumber: order.invoiceNumber, previousStatus: current.status, newStatus: nextStatus, overrideReason },
     });
+
+    if (nextStatus === "READY") {
+      await this.notificationService.notifyRole(["OWNER", "ADMIN", "CASHIER"], {
+        type: "ORDER_READY",
+        title: "Pesanan siap diambil",
+        message: `Pesanan ${order.invoiceNumber} sudah siap diambil.`,
+        referenceType: "ORDER",
+        referenceId: order.id,
+      });
+    }
+    if (nextStatus === "COMPLETED" && current.remainingAmount > 0 && actor.role === "ADMIN") {
+      await this.notificationService.notifyRole(["OWNER"], {
+        type: "SYSTEM",
+        title: "Override penyelesaian pesanan",
+        message: `Admin menyelesaikan ${order.invoiceNumber} dengan sisa tagihan.`,
+        referenceType: "ORDER",
+        referenceId: order.id,
+      });
+    }
 
     return order;
   }

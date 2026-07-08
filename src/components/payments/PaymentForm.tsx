@@ -16,7 +16,7 @@ export function PaymentForm({ action, remainingAmount }: { action: (formData: Fo
   }
 
   return (
-    <form action={action} className="grid gap-4" encType="multipart/form-data">
+    <form action={action} className="grid gap-4">
       <p className="text-sm text-slate-500">Sisa tagihan: <strong className="text-slate-900">{formatRupiah(remainingAmount)}</strong></p>
       <div className="grid gap-4 md:grid-cols-2">
         <Field label="Metode">

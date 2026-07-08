@@ -101,3 +101,5 @@ Jika nomor valid, landing membuat link `tel:` dan `wa.me`. Tidak ada integrasi W
 - Testimoni jika data nyata tersedia.
 - Halaman layanan detail publik.
 - Customer tracking hanya jika Phase berikutnya benar-benar mengimplementasikannya.
+
+Phase 3 tidak mengubah positioning landing page menjadi marketplace. Landing tetap menjadi website publik satu bisnis laundry, sedangkan komplain, notifikasi, laporan, dan timeline tetap berada di dashboard internal.

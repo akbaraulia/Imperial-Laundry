@@ -101,3 +101,16 @@ Harga layanan Express tidak dikalikan lagi karena `LaundryService.price` sudah d
 `OrderStatusManager` di `src/domain/orders/OrderStatusManager.ts` mengatur transisi status dan terminal state. `PaymentSummaryCalculator` di `src/domain/payments/PaymentSummaryCalculator.ts` hanya menghitung pembayaran `VERIFIED`.
 
 `LaundryOrderService` menyimpan snapshot `unitPrice` dan `subtotal` pada `OrderItem`, sehingga perubahan harga layanan tidak mengubah histori transaksi. `PaymentService` mengenkapsulasi pencatatan, verifikasi, penolakan, pembatalan, dan rekalkulasi status pembayaran.
+
+## Phase 3 Complaint, Notification, And Reporting Domain
+
+- `src/domain/complaints/ComplaintStatusManager.ts` mengatur state transition komplain dan terminal state.
+- `src/domain/complaints/ComplaintPolicy.ts` mengenkapsulasi batas kompensasi, role approval, critical complaint handling, dan terminal lock.
+- `src/domain/orders/OrderPolicy.ts` memisahkan aturan completion, override, dan proteksi completed/cancelled order dari JSX.
+- `src/domain/payments/PaymentPolicy.ts` menjaga verified payment immutable dan mencegah pembayaran pada pesanan batal atau overpayment.
+- `src/domain/reports/ReportCalculator.ts` menyimpan formula revenue, AOV, processing time, complaint rate, late rate, dan kompensasi.
+- `src/domain/reports/CsvExporter.ts` mengurus escaping CSV, BOM UTF-8, dan proteksi formula injection.
+- `src/services/ComplaintService.ts` mengorkestrasi transaksi komplain, history, audit, dan notifikasi.
+- `src/services/NotificationService.ts` mengelola notifikasi internal per pengguna.
+- `src/services/OperationalTimelineService.ts` menggabungkan aktivitas order, payment, attachment, dan complaint ke timeline operasional.
+- `src/services/ReportService.ts` mengumpulkan data laporan dan mendelegasikan kalkulasi ke domain class.

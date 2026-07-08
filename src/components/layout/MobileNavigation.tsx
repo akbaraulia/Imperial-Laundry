@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ClipboardList, Gauge, History, Settings, Shirt, Store, Users } from "lucide-react";
+import { BarChart3, Bell, ClipboardList, Gauge, History, MessageSquareWarning, Settings, Shirt, Store, Users } from "lucide-react";
 import { usePathname } from "next/navigation";
 import type { NavigationItem } from "@/components/layout/navigation";
 
@@ -13,6 +13,9 @@ const icons = {
   business: Store,
   users: Settings,
   audit: History,
+  complaints: MessageSquareWarning,
+  reports: BarChart3,
+  notifications: Bell,
 };
 
 export function MobileNavigation({ items }: { items: NavigationItem[] }) {
