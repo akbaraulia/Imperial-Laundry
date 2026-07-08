@@ -1,0 +1,65 @@
+import Link from "next/link";
+import { UserRole, UserStatus, type Prisma } from "@/generated/prisma/client";
+import { setUserStatusAction } from "@/app/actions/user-actions";
+import { PageHeader } from "@/components/layout/PageHeader";
+import { Badge, roleBadgeVariant } from "@/components/ui/Badge";
+import { ButtonLink } from "@/components/ui/Button";
+import { ConfirmAction } from "@/components/ui/ConfirmAction";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { FilterBar } from "@/components/ui/FilterBar";
+import { Pagination } from "@/components/ui/Pagination";
+import { Select } from "@/components/ui/Select";
+import { Table, Td, Th } from "@/components/ui/Table";
+import { PERMISSIONS, requirePermission } from "@/lib/auth/permissions";
+import { DEFAULT_PAGE_SIZE } from "@/lib/constants";
+import { formatDate, formatDateTime } from "@/lib/formatters";
+import { roleLabel, statusLabel } from "@/lib/labels";
+import { prisma } from "@/lib/prisma";
+
+export default async function UsersPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  await requirePermission(PERMISSIONS.MANAGE_USERS);
+  const params = await searchParams;
+  const page = Math.max(1, Number(params.page || "1"));
+  const q = params.q?.trim() || "";
+  const role = params.role || "";
+  const status = params.status || "";
+  const where: Prisma.UserWhereInput = {
+    ...(q ? { OR: [{ name: { contains: q } }, { email: { contains: q } }] } : {}),
+    ...(role ? { role: role as UserRole } : {}),
+    ...(status ? { status: status as UserStatus } : {}),
+  };
+  const [users, total] = await Promise.all([
+    prisma.user.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * DEFAULT_PAGE_SIZE, take: DEFAULT_PAGE_SIZE }),
+    prisma.user.count({ where }),
+  ]);
+  return (
+    <div className="grid gap-6">
+      <PageHeader title="Pengguna" description="Kelola akun dan role pengguna sistem." actions={<ButtonLink href="/users/create">Tambah Pengguna</ButtonLink>} />
+      <FilterBar searchPlaceholder="Nama atau email">
+        <label className="grid gap-1.5 text-sm font-medium text-slate-700"><span>Role</span><Select name="role" defaultValue={role}><option value="">Semua</option><option value="OWNER">Pemilik</option><option value="ADMIN">Admin</option><option value="CASHIER">Kasir</option><option value="OPERATOR">Operator</option></Select></label>
+        <label className="grid gap-1.5 text-sm font-medium text-slate-700"><span>Status</span><Select name="status" defaultValue={status}><option value="">Semua</option><option value="ACTIVE">Aktif</option><option value="INACTIVE">Nonaktif</option></Select></label>
+      </FilterBar>
+      {users.length ? (
+        <>
+          <Table>
+            <thead><tr><Th>Nama</Th><Th>Email</Th><Th>Role</Th><Th>Status</Th><Th>Login Terakhir</Th><Th>Dibuat</Th><Th>Aksi</Th></tr></thead>
+            <tbody className="divide-y divide-slate-100">
+              {users.map((item) => (
+                <tr key={item.id}>
+                  <Td><Link className="font-medium text-blue-700" href={`/users/${item.id}`}>{item.name}</Link></Td>
+                  <Td>{item.email}</Td>
+                  <Td><Badge variant={roleBadgeVariant(item.role)}>{roleLabel(item.role)}</Badge></Td>
+                  <Td><Badge variant={item.status === "ACTIVE" ? "active" : "inactive"}>{statusLabel(item.status)}</Badge></Td>
+                  <Td>{formatDateTime(item.lastLoginAt)}</Td>
+                  <Td>{formatDate(item.createdAt)}</Td>
+                  <Td><div className="flex flex-wrap gap-2"><ButtonLink href={`/users/${item.id}`} variant="secondary">Detail</ButtonLink><ButtonLink href={`/users/${item.id}/edit`} variant="secondary">Ubah</ButtonLink><ConfirmAction action={setUserStatusAction.bind(null, item.id, item.status === "ACTIVE" ? "INACTIVE" : "ACTIVE")} label={item.status === "ACTIVE" ? "Nonaktifkan" : "Aktifkan"} variant={item.status === "ACTIVE" ? "danger" : "secondary"} confirmMessage={`Yakin ingin ${item.status === "ACTIVE" ? "menonaktifkan" : "mengaktifkan"} pengguna ini?`} /></div></Td>
+                </tr>
+              ))}
+            </tbody>
+          </Table>
+          <Pagination basePath="/users" query={{ q, role, status }} page={page} totalPages={Math.max(1, Math.ceil(total / DEFAULT_PAGE_SIZE))} />
+        </>
+      ) : <EmptyState title="Belum ada pengguna" description="Data pengguna akan muncul setelah dibuat." />}
+    </div>
+  );
+}

@@ -1,0 +1,174 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum UserRole {
+  OWNER
+  ADMIN
+  CASHIER
+  OPERATOR
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+}
+
+enum AuditAction {
+  LOGIN
+  LOGOUT
+  CREATE
+  UPDATE
+  DELETE
+  ACTIVATE
+  DEACTIVATE
+  UPLOAD
+}
+
+enum ServiceType {
+  REGULAR
+  EXPRESS
+}
+
+enum ServiceUnit {
+  KILOGRAM
+  PIECE
+}
+
+enum FileCategory {
+  BUSINESS_LOGO
+  PAYMENT_QR
+  BUSINESS_STAMP
+  USER_AVATAR
+  OTHER
+}
+
+model User {
+  id           Int         @id @default(autoincrement())
+  name         String
+  email        String      @unique
+  passwordHash String
+  role         UserRole
+  status       UserStatus  @default(ACTIVE)
+  avatarPath   String?
+  lastLoginAt  DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  sessions     Session[]
+  auditLogs    AuditLog[]
+  fileAssets   FileAsset[]
+
+  @@index([role])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique
+  userId    Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model BusinessProfile {
+  id            Int      @id @default(autoincrement())
+  businessName  String
+  tagline       String?
+  address       String
+  phone         String
+  email         String?
+  website       String?
+  taxNumber     String?
+  logoPath      String?
+  paymentQrPath String?
+  stampPath     String?
+  receiptFooter String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Customer {
+  id           Int      @id @default(autoincrement())
+  customerCode String   @unique
+  name         String
+  phone        String
+  email        String?
+  address      String?
+  notes        String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([phone])
+  @@index([isActive])
+  @@index([createdAt])
+}
+
+model LaundryService {
+  id            Int         @id @default(autoincrement())
+  serviceCode   String      @unique
+  name          String
+  serviceType   ServiceType
+  unit          ServiceUnit
+  price         Int
+  durationHours Int
+  description   String?
+  isActive      Boolean     @default(true)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([serviceType])
+  @@index([unit])
+  @@index([isActive])
+  @@index([createdAt])
+}
+
+model FileAsset {
+  id           Int          @id @default(autoincrement())
+  originalName String
+  storedName   String       @unique
+  path         String       @unique
+  mimeType     String
+  sizeBytes    Int
+  category     FileCategory
+  uploadedById Int
+  createdAt    DateTime     @default(now())
+  uploadedBy   User         @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+
+  @@index([category])
+  @@index([uploadedById])
+}
+
+model AuditLog {
+  id          Int         @id @default(autoincrement())
+  userId      Int?
+  action      AuditAction
+  entityType  String
+  entityId    String?
+  description String
+  metadata    String?
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime    @default(now())
+  user        User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([action])
+  @@index([entityType])
+  @@index([createdAt])
+}

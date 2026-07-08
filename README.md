@@ -1,36 +1,118 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Laundry Management System
 
-## Getting Started
+Laundry Management System adalah aplikasi monolitik Next.js untuk operasional internal bisnis laundry. Phase 1 berfokus pada fondasi sistem: autentikasi, role-based access control, profil bisnis, upload aset, pelanggan, layanan laundry, pengguna, audit log, dashboard, seed data, validasi, dan dokumentasi.
 
-First, run the development server:
+## Fitur Phase 1
+
+- Login/logout dengan cookie HTTP-only dan session database.
+- Role OWNER, ADMIN, CASHIER, OPERATOR dengan izin terpusat.
+- Dashboard dengan data asli dari Prisma.
+- Manajemen profil bisnis dan upload logo, QR pembayaran, serta stempel.
+- Manajemen pelanggan dengan search, filter, pagination, detail, edit, aktivasi.
+- Manajemen layanan laundry dengan search, filter, pagination, detail, edit, aktivasi.
+- Manajemen pengguna dengan proteksi OWNER terakhir.
+- Audit log read-only untuk aktivitas penting.
+- Seed data akun, pelanggan, layanan, dan profil bisnis.
+
+## Teknologi
+
+- Next.js App Router 16
+- TypeScript
+- React Server Components
+- Server Actions
+- Prisma ORM 7
+- SQLite
+- Tailwind CSS 4
+- bcryptjs, zod, lucide-react
+- Local filesystem upload di `public/uploads`
+
+Aplikasi menggunakan SQLite dan tidak membutuhkan XAMPP atau MySQL.
+
+## Instalasi
+
+```bash
+npm install
+```
+
+## Environment
+
+Buat `.env` dari contoh berikut:
+
+```bash
+cp .env.example .env
+```
+
+Isi minimal:
+
+```env
+DATABASE_URL="file:./dev.db"
+SESSION_COOKIE_NAME="laundry_session"
+SESSION_DURATION_HOURS="24"
+UPLOAD_MAX_SIZE_MB="5"
+```
+
+## Database
+
+```bash
+npx prisma generate
+npx prisma migrate dev
+npm run db:seed
+```
+
+Seed login:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| OWNER | owner@laundry.local | Laundry123! |
+| ADMIN | admin@laundry.local | Laundry123! |
+| CASHIER | cashier@laundry.local | Laundry123! |
+| OPERATOR | operator@laundry.local | Laundry123! |
+
+## Development
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Buka `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Prisma Studio
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run db:studio
+```
 
-## Learn More
+## Production Build
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm run typecheck
+npm run lint
+npm run test
+npm run build
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Struktur Folder
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```text
+prisma/                 schema dan seed
+public/uploads/         penyimpanan file lokal development
+docs/                   dokumentasi Phase 1
+src/app/                App Router pages dan Server Actions
+src/components/         layout dan UI reusable
+src/domain/             interface domain
+src/infrastructure/     implementasi storage lokal
+src/lib/                auth, validation, formatter, prisma, constants
+src/services/           service classes business logic
+tests/                  test logic murni
+```
 
-## Deploy on Vercel
+## Upload Storage
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+File upload disimpan secara lokal di `public/uploads`. Metadata disimpan di tabel `FileAsset`. Nama file asli tidak dipercaya; sistem membuat nama acak kriptografis, membatasi MIME type ke JPG/PNG/WebP, menolak file kosong/oversized, dan mencegah path traversal.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Troubleshooting
+
+- Jika Prisma Client belum ada, jalankan `npx prisma generate`.
+- Jika database kosong, jalankan `npm run db:seed`.
+- Jika migrasi gagal karena database lama, cek file `prisma/dev.db` dan migrasi di `prisma/migrations`.
+- Jika upload gagal, pastikan folder `public/uploads` ada dan `.env` memuat `UPLOAD_MAX_SIZE_MB`.
