@@ -1,6 +1,103 @@
 import Image from "next/image";
-import { ArrowRight, CheckCircle2, Clock, CreditCard, Shirt, Sparkles } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock, CreditCard, Shirt, Sparkles, Star, Zap } from "lucide-react";
 import type { LandingProfile } from "@/lib/landing";
+
+/* ── Inline SVG Doodles ────────────────────────────────────── */
+function BubbleDoodle({ className, style }: { className?: string; style?: React.CSSProperties }) {
+  return (
+    <svg
+      className={`doodle-svg ${className}`}
+      style={style}
+      viewBox="0 0 80 80"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden
+    >
+      <circle cx="40" cy="40" r="36" stroke="rgba(196,160,82,0.4)" strokeWidth="2" strokeDasharray="6 4" />
+      <circle cx="40" cy="40" r="24" stroke="rgba(29,78,216,0.3)" strokeWidth="1.5" />
+      <circle cx="40" cy="40" r="10" fill="rgba(196,160,82,0.15)" />
+    </svg>
+  );
+}
+
+function SparkDoodle({ className, style }: { className?: string; style?: React.CSSProperties }) {
+  return (
+    <svg
+      className={`doodle-svg ${className}`}
+      style={style}
+      viewBox="0 0 40 40"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden
+    >
+      <path d="M20 4 L22 18 L36 20 L22 22 L20 36 L18 22 L4 20 L18 18 Z" fill="rgba(196,160,82,0.5)" />
+    </svg>
+  );
+}
+
+function WaveDoodle({ className }: { className?: string }) {
+  return (
+    <svg
+      className={`doodle-svg ${className}`}
+      viewBox="0 0 120 30"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden
+    >
+      <path
+        d="M0 15 C20 5, 40 25, 60 15 C80 5, 100 25, 120 15"
+        stroke="rgba(29,78,216,0.35)"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M0 20 C20 10, 40 30, 60 20 C80 10, 100 30, 120 20"
+        stroke="rgba(196,160,82,0.25)"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function DotGridDoodle({ className }: { className?: string }) {
+  return (
+    <svg
+      className={`doodle-svg ${className}`}
+      viewBox="0 0 80 80"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden
+    >
+      {[0, 20, 40, 60, 80].map((x) =>
+        [0, 20, 40, 60, 80].map((y) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y} r="2" fill="rgba(255,255,255,0.15)" />
+        ))
+      )}
+    </svg>
+  );
+}
+
+function ShirtDoodle({ className, style }: { className?: string; style?: React.CSSProperties }) {
+  return (
+    <svg
+      className={`doodle-svg ${className}`}
+      style={style}
+      viewBox="0 0 60 60"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden
+    >
+      <path
+        d="M10 10 L20 5 C22 12 38 12 40 5 L50 10 L54 22 L44 20 L44 54 L16 54 L16 20 L6 22 Z"
+        stroke="rgba(196,160,82,0.45)"
+        strokeWidth="2"
+        strokeLinejoin="round"
+        fill="rgba(196,160,82,0.06)"
+      />
+    </svg>
+  );
+}
 
 export function HeroSection({
   profile,
@@ -11,73 +108,178 @@ export function HeroSection({
 }) {
   return (
     <section id="home" className="relative overflow-hidden bg-[#0B1736] text-white">
+      {/* Background layers */}
       <div className="absolute inset-0 landing-hero-sheen" aria-hidden />
-      <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.05fr_0.95fr] lg:px-8">
+
+      {/* Animated orb blobs */}
+      <div className="orb orb-1" aria-hidden />
+      <div className="orb orb-2" aria-hidden />
+      <div className="orb orb-3" aria-hidden />
+
+      {/* Dot grid pattern */}
+      <div className="absolute inset-0 opacity-30" aria-hidden>
+        <DotGridDoodle className="absolute left-12 top-20 h-20 w-20" />
+        <DotGridDoodle className="absolute right-24 bottom-24 h-20 w-20" />
+        <DotGridDoodle className="absolute left-1/2 top-40 h-16 w-16 -translate-x-1/2" />
+      </div>
+
+      {/* Floating doodle elements */}
+      <BubbleDoodle className="absolute right-8 top-16 h-24 w-24 animate-float opacity-60" />
+      <BubbleDoodle className="absolute bottom-20 left-8 h-16 w-16 animate-float-slow opacity-40" style={{ animationDelay: "2s" } as React.CSSProperties} />
+      <SparkDoodle className="absolute left-1/4 top-12 h-8 w-8 animate-bounce-subtle opacity-70" />
+      <SparkDoodle className="absolute right-1/3 bottom-16 h-6 w-6 animate-bounce-subtle opacity-50" style={{ animationDelay: "1.5s" } as React.CSSProperties} />
+      <ShirtDoodle className="absolute bottom-12 right-12 h-14 w-14 animate-float opacity-30" style={{ animationDelay: "3s" } as React.CSSProperties} />
+      <WaveDoodle className="absolute bottom-0 left-0 h-8 w-32 opacity-50" />
+
+      {/* Main content grid */}
+      <div className="mx-auto grid min-h-[calc(100vh-4rem)] max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
+        {/* Left — copy */}
         <div className="relative z-10 max-w-3xl landing-fade-up">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#C4A052]">Imperial Modern Laundry</p>
-          <h1 className="mt-5 text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-            Perawatan Pakaian Profesional, Tanpa Ribet.
+          {/* Eyebrow */}
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#C4A052]/30 bg-[#C4A052]/10 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.28em] text-[#C4A052]">
+            <span className="animate-pulse-dot inline-block h-1.5 w-1.5 rounded-full bg-[#C4A052]" />
+            Imperial Modern Laundry
+          </div>
+
+          <h1 className="mt-6 text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+            Perawatan Pakaian{" "}
+            <span className="gradient-text-gold">Profesional,</span>
+            <br />
+            Tanpa Ribet.
           </h1>
-          <p className="mt-6 max-w-2xl text-base leading-8 text-slate-200 sm:text-lg">
-            Dari pakaian harian hingga item khusus, setiap pesanan diproses dengan standar yang jelas, harga transparan, dan hasil yang dapat diandalkan.
+
+          <p className="mt-6 max-w-2xl text-base leading-8 text-slate-300 sm:text-lg">
+            Dari pakaian harian hingga item khusus, setiap pesanan diproses
+            dengan standar yang jelas, harga transparan, dan hasil yang dapat
+            diandalkan.
           </p>
+
+          {/* CTAs */}
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href="#services" className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-[#1D4ED8] px-6 text-sm font-semibold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C4A052]">
-              Lihat Layanan <ArrowRight size={17} aria-hidden />
+            <a
+              href="#services"
+              className="btn-glow inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#1D4ED8] to-blue-500 px-7 text-sm font-semibold text-white shadow-xl shadow-blue-900/40"
+            >
+              Lihat Layanan
+              <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden />
             </a>
             {contactHref ? (
-              <a href={contactHref} className="inline-flex h-12 items-center justify-center rounded-md border border-white/20 px-6 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C4A052]">
+              <a
+                href={contactHref}
+                className="inline-flex h-12 items-center justify-center rounded-xl border border-white/20 px-7 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C4A052]"
+              >
                 Hubungi Kami
               </a>
             ) : null}
           </div>
+
+          {/* Trust badges */}
           <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {["Harga Transparan", "Proses Terpantau", "Regular & Express", "Pembayaran Fleksibel"].map((item) => (
-              <div key={item} className="flex items-center gap-2 rounded-md border border-white/10 bg-white/5 px-3 py-2 text-sm text-slate-100">
-                <CheckCircle2 size={16} className="text-emerald-300" aria-hidden />
-                {item}
+            {[
+              { label: "Harga Transparan", icon: CheckCircle2 },
+              { label: "Proses Terpantau", icon: CheckCircle2 },
+              { label: "Regular & Express", icon: Zap },
+              { label: "Bayar Fleksibel", icon: Star },
+            ].map(({ label, icon: Icon }) => (
+              <div
+                key={label}
+                className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2.5 text-sm text-slate-100 backdrop-blur transition hover:bg-white/10"
+              >
+                <Icon size={15} className="shrink-0 text-emerald-400" aria-hidden />
+                {label}
               </div>
             ))}
           </div>
         </div>
 
+        {/* Right — mock card */}
         <div className="relative z-10 landing-fade-up-delay">
-          <div className="rounded-2xl border border-white/10 bg-white/[0.07] p-4 shadow-2xl shadow-black/30 backdrop-blur">
-            <div className="rounded-xl bg-[#F8F6F0] p-5 text-[#0B1736]">
-              <div className="flex items-center justify-between gap-4">
-                <div className="flex items-center gap-3">
-                  {profile.logoPath ? (
-                    <Image src={profile.logoPath} alt={`Logo ${profile.businessName}`} width={48} height={48} className="h-12 w-12 rounded-lg object-contain" />
-                  ) : (
-                    <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#0B1736] text-sm font-bold text-white">IL</div>
-                  )}
-                  <div>
-                    <p className="text-sm font-bold">{profile.businessName}</p>
-                    <p className="text-xs text-slate-500">{profile.tagline || "Bersih, rapi, tepat waktu"}</p>
-                  </div>
-                </div>
-                <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">Siap Operasi</span>
-              </div>
+          {/* Outer glow wrapper */}
+          <div className="relative">
+            {/* Glow ring */}
+            <div
+              className="absolute -inset-4 rounded-3xl opacity-30 blur-2xl"
+              style={{ background: "radial-gradient(ellipse, rgba(29,78,216,0.5), rgba(196,160,82,0.2), transparent)" }}
+              aria-hidden
+            />
 
-              <div className="mt-6 grid gap-3">
-                {[
-                  { icon: Shirt, label: "Cuci Setrika", value: "Regular" },
-                  { icon: Clock, label: "Estimasi", value: "Jelas" },
-                  { icon: CreditCard, label: "Pembayaran", value: "Tercatat" },
-                  { icon: Sparkles, label: "Hasil", value: "Rapi" },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <div key={item.label} className="flex items-center justify-between rounded-lg border border-slate-200 bg-white p-4">
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-md bg-blue-50 text-[#1D4ED8]"><Icon size={18} aria-hidden /></span>
-                        <span className="text-sm font-medium text-slate-700">{item.label}</span>
+            {/* Glass card */}
+            <div className="glass animate-float-slow relative rounded-2xl p-4 shadow-2xl shadow-black/40">
+              {/* Inner white card */}
+              <div className="rounded-xl bg-gradient-to-b from-[#F8F6F0] to-white p-5 text-[#0B1736]">
+                {/* Header */}
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    {profile.logoPath ? (
+                      <Image
+                        src={profile.logoPath}
+                        alt={`Logo ${profile.businessName}`}
+                        width={48}
+                        height={48}
+                        className="h-12 w-12 rounded-xl object-contain shadow-sm"
+                      />
+                    ) : (
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#0B1736] to-[#1D4ED8] text-sm font-bold text-white shadow-lg">
+                        IL
                       </div>
-                      <span className="text-sm font-bold text-[#0B1736]">{item.value}</span>
+                    )}
+                    <div>
+                      <p className="text-sm font-bold">{profile.businessName}</p>
+                      <p className="text-xs text-slate-500">{profile.tagline || "Bersih, rapi, tepat waktu"}</p>
                     </div>
-                  );
-                })}
+                  </div>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200">
+                    <span className="animate-pulse-dot inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                    Siap Operasi
+                  </span>
+                </div>
+
+                {/* Stats row */}
+                <div className="mt-5 grid grid-cols-3 divide-x divide-slate-100 rounded-xl bg-slate-50 py-3">
+                  {[
+                    { label: "Layanan", value: "Regular" },
+                    { label: "Estimasi", value: "Jelas" },
+                    { label: "Status", value: "Aktif" },
+                  ].map((s) => (
+                    <div key={s.label} className="px-4 text-center">
+                      <p className="text-xs text-slate-500">{s.label}</p>
+                      <p className="mt-0.5 text-sm font-bold text-[#0B1736]">{s.value}</p>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Service items */}
+                <div className="mt-4 grid gap-2">
+                  {[
+                    { icon: Shirt, label: "Cuci Setrika", value: "Kiloan" },
+                    { icon: Clock, label: "Estimasi Selesai", value: "48 jam" },
+                    { icon: CreditCard, label: "Pembayaran", value: "Tercatat" },
+                    { icon: Sparkles, label: "Hasil", value: "Rapi & Bersih" },
+                  ].map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <div
+                        key={item.label}
+                        className="flex items-center justify-between rounded-xl border border-slate-100 bg-white px-4 py-3 shadow-sm transition hover:border-blue-100 hover:shadow-md"
+                      >
+                        <div className="flex items-center gap-3">
+                          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-blue-50 to-indigo-50 text-[#1D4ED8]">
+                            <Icon size={17} aria-hidden />
+                          </span>
+                          <span className="text-sm font-medium text-slate-700">{item.label}</span>
+                        </div>
+                        <span className="text-sm font-bold text-[#0B1736]">{item.value}</span>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
+            </div>
+
+            {/* Floating badge */}
+            <div className="glass absolute -right-4 -top-4 flex items-center gap-2 rounded-2xl px-4 py-2.5 shadow-xl">
+              <Star size={14} className="text-[#C4A052]" fill="#C4A052" aria-hidden />
+              <span className="text-xs font-semibold text-white">Terpercaya</span>
             </div>
           </div>
         </div>

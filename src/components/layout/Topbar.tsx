@@ -16,13 +16,22 @@ export async function Topbar({ user }: { user: { id: number; name: string; role:
   }));
 
   return (
-    <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur lg:px-6">
+    <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 shadow-sm shadow-slate-200/50 backdrop-blur-xl lg:px-6">
+      {/* Left: title */}
       <div>
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Operasional Internal</p>
-        <h1 className="text-base font-semibold text-slate-950">Laundry Management System</h1>
+        <p className="text-xs font-medium uppercase tracking-[0.16em] text-slate-400">
+          Operasional Internal
+        </p>
+        <h1 className="text-sm font-bold text-slate-900 sm:text-base">
+          Laundry Management System
+        </h1>
       </div>
-      <div className="flex items-center gap-3">
-        {canViewNotifications ? <NotificationBell unreadCount={unreadCount} latest={latestWithHref} /> : null}
+
+      {/* Right: actions */}
+      <div className="flex items-center gap-2 sm:gap-3">
+        {canViewNotifications ? (
+          <NotificationBell unreadCount={unreadCount} latest={latestWithHref} />
+        ) : null}
         <UserMenu name={user.name} role={user.role} />
       </div>
     </header>

@@ -1,4 +1,4 @@
-import { ArrowRight, Mail, Phone } from "lucide-react";
+import { ArrowRight, Mail, Phone, MessageCircle } from "lucide-react";
 import type { LandingProfile } from "@/lib/landing";
 
 export function ContactSection({
@@ -11,31 +11,93 @@ export function ContactSection({
   phoneHref: string | null;
 }) {
   return (
-    <section id="contact" className="bg-[#F8F6F0] px-4 py-20 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-5xl rounded-2xl border border-slate-200 bg-white p-8 shadow-xl shadow-slate-200/60 sm:p-10 lg:p-12">
-        <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#C4A052]">Kontak</p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-[#0B1736] sm:text-4xl">Pakaian Bersih. Waktu Tetap Milik Anda.</h2>
-            <p className="mt-4 text-base leading-7 text-slate-600">
-              Hubungi {profile.businessName} untuk informasi layanan, estimasi pengerjaan, dan kebutuhan laundry Anda.
-            </p>
+    <section id="contact" className="relative overflow-hidden bg-[#0B1736] px-4 py-24 sm:px-6 lg:px-8">
+      {/* Radial glow bg */}
+      <div
+        className="pointer-events-none absolute left-1/2 top-0 h-full w-full -translate-x-1/2 opacity-40"
+        style={{
+          background:
+            "radial-gradient(ellipse 80% 60% at 50% 0%, rgba(29,78,216,0.5), transparent 70%)",
+        }}
+        aria-hidden
+      />
+      <div
+        className="pointer-events-none absolute bottom-0 right-0 h-64 w-64 rounded-full opacity-20 blur-3xl"
+        style={{ background: "radial-gradient(circle, rgba(196,160,82,0.5), transparent)" }}
+        aria-hidden
+      />
+
+      <div className="relative mx-auto max-w-5xl">
+        {/* Glass CTA card */}
+        <div className="glass rounded-3xl p-8 shadow-2xl shadow-black/30 sm:p-12">
+          <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#C4A052]">Kontak</p>
+              <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+                Pakaian Bersih.{" "}
+                <span className="gradient-text-gold">Waktu Tetap Milik Anda.</span>
+              </h2>
+              <p className="mt-4 text-base leading-7 text-slate-300">
+                Hubungi {profile.businessName} untuk informasi layanan, estimasi pengerjaan, dan kebutuhan
+                laundry Anda.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+              {contactHref ? (
+                <a
+                  href={contactHref}
+                  className="btn-glow inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 text-sm font-semibold text-white shadow-xl shadow-emerald-900/30"
+                >
+                  <MessageCircle size={16} aria-hidden />
+                  Hubungi Sekarang
+                  <ArrowRight size={15} aria-hidden />
+                </a>
+              ) : null}
+              <a
+                href="#services"
+                className="inline-flex h-12 items-center justify-center rounded-xl border border-white/20 px-6 text-sm font-semibold text-white transition hover:bg-white/10"
+              >
+                Lihat Layanan
+              </a>
+            </div>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-            {contactHref ? (
-              <a href={contactHref} className="inline-flex h-12 items-center justify-center gap-2 rounded-md bg-[#1D4ED8] px-6 text-sm font-semibold text-white transition hover:bg-blue-700">
-                Hubungi Sekarang <ArrowRight size={16} aria-hidden />
+
+          {/* Contact detail pills */}
+          <div className="mt-8 flex flex-wrap gap-3">
+            {phoneHref ? (
+              <a
+                href={phoneHref}
+                className="inline-flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.08] px-4 py-3 text-sm font-medium text-slate-200 backdrop-blur transition hover:bg-white/15 hover:text-white"
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/20 text-emerald-400">
+                  <Phone size={14} aria-hidden />
+                </span>
+                {profile.phone}
               </a>
             ) : null}
-            <a href="#services" className="inline-flex h-12 items-center justify-center rounded-md border border-slate-300 px-6 text-sm font-semibold text-[#0B1736] transition hover:bg-slate-50">
-              Lihat Layanan
-            </a>
+            {profile.email ? (
+              <a
+                href={`mailto:${profile.email}`}
+                className="inline-flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.08] px-4 py-3 text-sm font-medium text-slate-200 backdrop-blur transition hover:bg-white/15 hover:text-white"
+              >
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-500/20 text-blue-400">
+                  <Mail size={14} aria-hidden />
+                </span>
+                {profile.email}
+              </a>
+            ) : null}
+            {profile.website ? (
+              <a
+                href={profile.website}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.08] px-4 py-3 text-sm font-medium text-slate-200 backdrop-blur transition hover:bg-white/15 hover:text-white"
+              >
+                Website
+              </a>
+            ) : null}
           </div>
-        </div>
-        <div className="mt-8 grid gap-3 md:grid-cols-3">
-          {phoneHref ? <a href={phoneHref} className="flex items-center gap-3 rounded-lg bg-slate-50 p-4 text-sm font-medium text-slate-700"><Phone size={17} aria-hidden />{profile.phone}</a> : null}
-          {profile.email ? <a href={`mailto:${profile.email}`} className="flex items-center gap-3 rounded-lg bg-slate-50 p-4 text-sm font-medium text-slate-700"><Mail size={17} aria-hidden />{profile.email}</a> : null}
-          {profile.website ? <a href={profile.website} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-lg bg-slate-50 p-4 text-sm font-medium text-slate-700">Website</a> : null}
         </div>
       </div>
     </section>
