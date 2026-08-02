@@ -1,4 +1,6 @@
 /* ── SVG connector arrow ────────────────────────────────────── */
+import { Fragment } from "react";
+
 function ConnectorArrow() {
   return (
     <svg
@@ -90,9 +92,8 @@ export function ProcessSection() {
 
         <div className="mt-14 flex flex-col items-stretch gap-4 lg:flex-row lg:items-start">
           {steps.map((step, idx) => (
-            <>
+            <Fragment key={step.number}>
               <article
-                key={step.number}
                 className="group relative flex-1 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-xl hover:shadow-slate-200/60"
               >
                 {/* Top gradient bar */}
@@ -113,11 +114,11 @@ export function ProcessSection() {
                 </div>
               </article>
               {idx < steps.length - 1 ? (
-                <div key={`arrow-${idx}`} className="flex items-center justify-center lg:pt-10">
+                <div className="flex items-center justify-center lg:pt-10">
                   <ConnectorArrow />
                 </div>
               ) : null}
-            </>
+            </Fragment>
           ))}
         </div>
       </div>
