@@ -52,7 +52,14 @@ const contactIconColors: Record<string, string> = {
   Globe: "bg-violet-50 text-violet-600",
 };
 
-export function AboutSection({ profile }: { profile: LandingProfile }) {
+export function AboutSection({
+  profile,
+  locale = "id",
+}: {
+  profile: LandingProfile;
+  locale?: "id" | "en";
+}) {
+  const isEn = locale === "en";
   const contacts = [
     { icon: MapPin, label: profile.address, iconName: "MapPin" },
     { icon: Phone, label: profile.phone, iconName: "Phone" },
@@ -79,15 +86,17 @@ export function AboutSection({ profile }: { profile: LandingProfile }) {
           <div className="absolute -bottom-4 -right-4 flex items-center gap-2 rounded-2xl border border-[#C4A052]/30 bg-white px-4 py-3 shadow-xl">
             <Sparkles size={15} className="text-[#C4A052]" fill="#C4A052" aria-hidden />
             <div>
-              <p className="text-xs font-bold text-[#0B1736]">Terpercaya</p>
-              <p className="text-[10px] text-slate-500">Laundry Profesional</p>
+              <p className="text-xs font-bold text-[#0B1736]">{isEn ? "Trusted" : "Terpercaya"}</p>
+              <p className="text-[10px] text-slate-500">{isEn ? "Professional Laundry" : "Laundry Profesional"}</p>
             </div>
           </div>
         </div>
 
         {/* Right — copy + contacts */}
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#C4A052]">Tentang Kami</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#C4A052]">
+            {isEn ? "ABOUT US" : "TENTANG KAMI"}
+          </p>
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0B1736] sm:text-4xl">
             {profile.businessName}
           </h2>
@@ -95,9 +104,9 @@ export function AboutSection({ profile }: { profile: LandingProfile }) {
             <p className="mt-3 text-lg font-semibold gradient-text">{profile.tagline}</p>
           ) : null}
           <p className="mt-5 text-base leading-8 text-slate-600">
-            Imperial Laundry hadir untuk pelanggan yang membutuhkan layanan laundry yang bersih, rapi,
-            dan dapat diandalkan. Kami menempatkan standar proses, transparansi layanan, dan komunikasi
-            yang jelas sebagai bagian penting dari pengalaman pelanggan.
+            {isEn
+              ? `${profile.businessName} provides premium, reliable, and clean laundry solutions for everyday and special garments. We prioritize process consistency, transparent service rates, and clear communication as key pillars of our customer experience.`
+              : `${profile.businessName} hadir untuk pelanggan yang membutuhkan layanan laundry yang bersih, rapi, dan dapat diandalkan. Kami menempatkan standar proses, transparansi layanan, dan komunikasi yang jelas sebagai bagian penting dari pengalaman pelanggan.`}
           </p>
 
           <div className="mt-8 grid gap-3">

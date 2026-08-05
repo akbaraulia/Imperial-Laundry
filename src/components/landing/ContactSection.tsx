@@ -5,11 +5,15 @@ export function ContactSection({
   profile,
   contactHref,
   phoneHref,
+  locale = "id",
 }: {
   profile: LandingProfile;
   contactHref: string | null;
   phoneHref: string | null;
+  locale?: "id" | "en";
 }) {
+  const isEn = locale === "en";
+
   return (
     <section id="contact" className="relative overflow-hidden bg-[#0B1736] px-4 py-24 sm:px-6 lg:px-8">
       {/* Radial glow bg */}
@@ -32,14 +36,19 @@ export function ContactSection({
         <div className="glass rounded-3xl p-8 shadow-2xl shadow-black/30 sm:p-12">
           <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#C4A052]">Kontak</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#C4A052]">
+                {isEn ? "CONTACT" : "KONTAK"}
+              </p>
               <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-                Pakaian Bersih.{" "}
-                <span className="gradient-text-gold">Waktu Tetap Milik Anda.</span>
+                {isEn ? "Fresh Clothes." : "Pakaian Bersih."}{" "}
+                <span className="gradient-text-gold">
+                  {isEn ? "Your Time Remains Yours." : "Waktu Tetap Milik Anda."}
+                </span>
               </h2>
               <p className="mt-4 text-base leading-7 text-slate-300">
-                Hubungi {profile.businessName} untuk informasi layanan, estimasi pengerjaan, dan kebutuhan
-                laundry Anda.
+                {isEn
+                  ? `Contact ${profile.businessName} for service details, turnaround estimates, and custom laundry requests.`
+                  : `Hubungi ${profile.businessName} untuk informasi layanan, estimasi pengerjaan, dan kebutuhan laundry Anda.`}
               </p>
             </div>
 
@@ -50,7 +59,7 @@ export function ContactSection({
                   className="btn-glow inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 px-6 text-sm font-semibold text-white shadow-xl shadow-emerald-900/30"
                 >
                   <MessageCircle size={16} aria-hidden />
-                  Hubungi Sekarang
+                  {isEn ? "Contact Now" : "Hubungi Sekarang"}
                   <ArrowRight size={15} aria-hidden />
                 </a>
               ) : null}
@@ -58,7 +67,7 @@ export function ContactSection({
                 href="#services"
                 className="inline-flex h-12 items-center justify-center rounded-xl border border-white/20 px-6 text-sm font-semibold text-white transition hover:bg-white/10"
               >
-                Lihat Layanan
+                {isEn ? "View Services" : "Lihat Layanan"}
               </a>
             </div>
           </div>

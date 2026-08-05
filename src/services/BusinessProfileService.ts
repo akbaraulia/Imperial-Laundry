@@ -1,5 +1,6 @@
 import "server-only";
 
+import { demoConfig } from "@/config/demo";
 import { AuditAction } from "@/generated/prisma/client";
 import { UPLOAD_DIRECTORIES } from "@/lib/constants";
 import { prisma } from "@/lib/prisma";
@@ -23,9 +24,25 @@ export class BusinessProfileService {
 
     return prisma.businessProfile.create({
       data: {
-        businessName: "Laundry Management System",
-        address: "Alamat bisnis belum diatur",
-        phone: "-",
+        businessName: demoConfig.businessName,
+        shortName: "LF",
+        tagline: demoConfig.tagline,
+        address: demoConfig.address,
+        phone: demoConfig.phone,
+        email: demoConfig.email,
+        receiptFooter: demoConfig.receiptFooter,
+        primaryColor: "#1D4ED8",
+        secondaryColor: "#0B1736",
+        accentColor: "#C4A052",
+        backgroundColor: "#F8F6F0",
+        surfaceColor: "#FFFFFF",
+        textColor: "#0F172A",
+        themePreset: "LAUNDRYFLOW_BLUE",
+        locale: "id",
+        currency: "IDR",
+        timezone: "Asia/Jakarta",
+        dateFormat: "DD/MM/YYYY",
+        timeFormat: "24h",
       },
     });
   }
@@ -59,9 +76,12 @@ export class BusinessProfileService {
       action: AuditAction.UPDATE,
       entityType: "BusinessProfile",
       entityId: profile.id,
-      description: "Memperbarui profil bisnis.",
+      description: "Memperbarui profil bisnis dan branding.",
       metadata: {
         businessName: profile.businessName,
+        locale: profile.locale,
+        currency: profile.currency,
+        themePreset: profile.themePreset,
         logoUpdated: Boolean(logoAsset),
         paymentQrUpdated: Boolean(paymentQrAsset),
         stampUpdated: Boolean(stampAsset),

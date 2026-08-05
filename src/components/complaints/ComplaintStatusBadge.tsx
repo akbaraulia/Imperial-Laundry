@@ -1,5 +1,6 @@
 import type { ComplaintStatus } from "@/generated/prisma/client";
 import { complaintStatusLabel } from "@/lib/labels";
+import type { Locale } from "@/lib/i18n";
 
 const styles: Record<ComplaintStatus, string> = {
   OPEN: "bg-blue-50 text-blue-700 ring-blue-200",
@@ -11,6 +12,10 @@ const styles: Record<ComplaintStatus, string> = {
   CANCELLED: "bg-slate-100 text-slate-700 ring-slate-200",
 };
 
-export function ComplaintStatusBadge({ status }: { status: ComplaintStatus }) {
-  return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${styles[status]}`}>{complaintStatusLabel(status)}</span>;
+export function ComplaintStatusBadge({ status, locale = "id" }: { status: ComplaintStatus; locale?: Locale }) {
+  return (
+    <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${styles[status]}`}>
+      {complaintStatusLabel(status, locale)}
+    </span>
+  );
 }

@@ -4,27 +4,41 @@ import Image from "next/image";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useState, useEffect } from "react";
+import { getBrandInitials } from "@/config/brand";
 
-const navItems = [
-  { href: "#home", label: "Beranda" },
-  { href: "#services", label: "Layanan" },
-  { href: "#process", label: "Cara Kerja" },
-  { href: "#benefits", label: "Keunggulan" },
-  { href: "#about", label: "Tentang Kami" },
-  { href: "#contact", label: "Kontak" },
-];
+const navItemsMap = {
+  id: [
+    { href: "#home", label: "Beranda" },
+    { href: "#services", label: "Layanan" },
+    { href: "#process", label: "Cara Kerja" },
+    { href: "#benefits", label: "Keunggulan" },
+    { href: "#about", label: "Tentang Kami" },
+    { href: "#contact", label: "Kontak" },
+  ],
+  en: [
+    { href: "#home", label: "Home" },
+    { href: "#services", label: "Services" },
+    { href: "#process", label: "How It Works" },
+    { href: "#benefits", label: "Benefits" },
+    { href: "#about", label: "About Us" },
+    { href: "#contact", label: "Contact" },
+  ],
+};
 
 export function PublicNavbar({
   businessName,
   logoPath,
   isAuthenticated,
+  locale = "id",
 }: {
   businessName: string;
   logoPath: string | null;
   isAuthenticated: boolean;
+  locale?: "id" | "en";
 }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const navItems = navItemsMap[locale] || navItemsMap.id;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -59,7 +73,7 @@ export function PublicNavbar({
             />
           ) : (
             <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#C4A052]/50 bg-gradient-to-br from-[#1D4ED8]/30 to-[#C4A052]/20 text-sm font-bold text-white shadow-lg shadow-blue-900/20">
-              IL
+              {getBrandInitials(businessName)}
             </span>
           )}
           <div>
@@ -67,7 +81,7 @@ export function PublicNavbar({
               {businessName}
             </span>
             <span className="block text-[10px] font-medium uppercase tracking-[0.2em] text-[#C4A052]/80">
-              Profesional Laundry
+              {locale === "en" ? "Professional Laundry" : "Profesional Laundry"}
             </span>
           </div>
         </a>
@@ -92,7 +106,7 @@ export function PublicNavbar({
               href="/dashboard"
               className="btn-glow rounded-xl bg-gradient-to-r from-[#1D4ED8] to-blue-600 px-5 py-2 text-sm font-semibold text-white shadow-lg shadow-blue-900/30 transition"
             >
-              Buka Dashboard
+              {locale === "en" ? "Open Dashboard" : "Buka Dashboard"}
             </Link>
           ) : (
             <>
@@ -100,7 +114,7 @@ export function PublicNavbar({
                 href="/login"
                 className="rounded-xl border border-white/20 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10"
               >
-                Masuk
+                {locale === "en" ? "Sign In" : "Masuk"}
               </Link>
             </>
           )}
@@ -138,7 +152,13 @@ export function PublicNavbar({
                 onClick={() => setOpen(false)}
                 className="block rounded-xl bg-gradient-to-r from-[#1D4ED8] to-blue-500 px-4 py-3 text-center text-sm font-semibold text-white"
               >
-                {isAuthenticated ? "Buka Dashboard" : "Masuk"}
+                {isAuthenticated
+                  ? locale === "en"
+                    ? "Open Dashboard"
+                    : "Buka Dashboard"
+                  : locale === "en"
+                    ? "Sign In"
+                    : "Masuk"}
               </Link>
             </div>
           </div>

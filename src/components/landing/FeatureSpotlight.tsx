@@ -1,12 +1,5 @@
 import { CheckCircle2, Sparkles } from "lucide-react";
-
-const points = [
-  "Data pelanggan tercatat dengan rapi",
-  "Jenis layanan terdefinisi dengan jelas",
-  "Estimasi pengerjaan transparan",
-  "Pembayaran tercatat dan terverifikasi",
-  "Proses kerja terstruktur dan terpantau",
-];
+import { brandConfig } from "@/config/brand";
 
 /* ── Floating doodle elements ───────────────────────────────── */
 function FloatingShirt({ className, style }: { className?: string; style?: React.CSSProperties }) {
@@ -45,7 +38,31 @@ function FloatingBubble({ className }: { className?: string }) {
   );
 }
 
-export function FeatureSpotlight() {
+export function FeatureSpotlight({
+  businessName,
+  locale = "id",
+}: {
+  businessName: string;
+  locale?: "id" | "en";
+}) {
+  const isEn = locale === "en";
+
+  const points = isEn
+    ? [
+        "Organized customer data records",
+        "Clearly defined service types and rates",
+        "Transparent turnaround time estimates",
+        "Verified and logged payment tracking",
+        "Structured, monitored operational workflow",
+      ]
+    : [
+        "Data pelanggan tercatat dengan rapi",
+        "Jenis layanan terdefinisi dengan jelas",
+        "Estimasi pengerjaan transparan",
+        "Pembayaran tercatat dan terverifikasi",
+        "Proses kerja terstruktur dan terpantau",
+      ];
+
   return (
     <section className="relative overflow-hidden bg-[#F8F6F0] px-4 py-24 sm:px-6 lg:px-8">
       {/* Background blob */}
@@ -64,15 +81,16 @@ export function FeatureSpotlight() {
         {/* Left copy */}
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#C4A052]">
-            Operasional Modern
+            {isEn ? "MODERN OPERATIONS" : "OPERASIONAL MODERN"}
           </p>
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0B1736] sm:text-4xl">
-            Setiap Pesanan Ditangani dengan{" "}
-            <span className="gradient-text">Standar yang Jelas.</span>
+            {isEn ? "Every Order Handled with " : "Setiap Pesanan Ditangani dengan "}
+            <span className="gradient-text">{isEn ? "Clear Standards." : "Standar yang Jelas."}</span>
           </h2>
           <p className="mt-5 text-base leading-8 text-slate-600">
-            Imperial Laundry menggabungkan layanan laundry yang rapi dengan proses operasional yang
-            disiplin, sehingga setiap detail pesanan lebih mudah dikontrol.
+            {isEn
+              ? `${businessName} combines quality laundry care with disciplined operations so every order detail is effortlessly controlled.`
+              : `${businessName} menggabungkan layanan laundry yang rapi dengan proses operasional yang disiplin, sehingga setiap detail pesanan lebih mudah dikontrol.`}
           </p>
           <div className="mt-8 grid gap-3">
             {points.map((point, i) => (
@@ -107,17 +125,17 @@ export function FeatureSpotlight() {
                 </div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-[#1D4ED8] ring-1 ring-blue-100">
                   <span className="animate-pulse-dot inline-block h-1.5 w-1.5 rounded-full bg-[#1D4ED8]" />
-                  Diproses
+                  {isEn ? "In Process" : "Diproses"}
                 </span>
               </div>
 
               {/* Details */}
               <div className="mt-5 grid gap-2.5">
                 {[
-                  { label: "Layanan", value: "Cuci Setrika Regular", color: "text-slate-900" },
-                  { label: "Estimasi", value: "48 jam", color: "text-slate-900" },
-                  { label: "Status", value: "Sedang Diproses", color: "text-blue-600" },
-                  { label: "Pembayaran", value: "Lunas ✓", color: "text-emerald-600" },
+                  { label: isEn ? "Service" : "Layanan", value: isEn ? "Wash & Iron Regular" : "Cuci Setrika Regular", color: "text-slate-900" },
+                  { label: isEn ? "Estimate" : "Estimasi", value: isEn ? "48 hours" : "48 jam", color: "text-slate-900" },
+                  { label: "Status", value: isEn ? "Processing" : "Sedang Diproses", color: "text-blue-600" },
+                  { label: isEn ? "Payment" : "Pembayaran", value: isEn ? "Paid ✓" : "Lunas ✓", color: "text-emerald-600" },
                 ].map(({ label, value, color }) => (
                   <div
                     key={label}
@@ -144,7 +162,7 @@ export function FeatureSpotlight() {
 
               <div className="mt-4 flex items-center gap-2 text-xs text-slate-400">
                 <Sparkles size={13} className="text-[#C4A052]" aria-hidden />
-                Imperial Laundry Management System
+                {brandConfig.productName}
               </div>
             </div>
           </div>
@@ -152,7 +170,7 @@ export function FeatureSpotlight() {
           {/* Floating sparkle badge */}
           <div className="absolute -right-3 -top-3 flex items-center gap-1.5 rounded-2xl border border-[#C4A052]/30 bg-white px-3 py-2 shadow-lg">
             <Sparkles size={13} className="text-[#C4A052]" fill="#C4A052" aria-hidden />
-            <span className="text-xs font-semibold text-[#0B1736]">Terstruktur</span>
+            <span className="text-xs font-semibold text-[#0B1736]">{isEn ? "Structured" : "Terstruktur"}</span>
           </div>
         </div>
       </div>

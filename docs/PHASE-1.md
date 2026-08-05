@@ -1,4 +1,4 @@
-# Phase 1 - Laundry Management System
+# Phase 1 - LaundryFlow
 
 ## Modul Selesai
 

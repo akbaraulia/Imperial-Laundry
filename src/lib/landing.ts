@@ -1,5 +1,6 @@
 import type { LaundryService, ServiceUnit } from "@/generated/prisma/client";
-import { formatDurationHours, formatRupiah } from "@/lib/formatters";
+import { formatCurrency, formatDurationHours } from "@/lib/formatters";
+import type { Locale } from "@/lib/i18n";
 import { serviceTypeLabel, serviceUnitLabel } from "@/lib/labels";
 
 export type LandingProfile = {
@@ -39,18 +40,28 @@ export function createPhoneUrl(phone: string | null | undefined) {
   return normalized ? `tel:+${normalized}` : null;
 }
 
-export function getServicePriceText(service: LandingService) {
+export function getServicePriceText(
+  service: LandingService,
+  locale: Locale = "id",
+  currency: "IDR" | "USD" = "IDR",
+) {
   const suffix = service.unit === "KILOGRAM" ? "/kg" : "/item";
-  return `Tersedia mulai ${formatRupiah(service.price)}${suffix}`;
+  const formattedPrice = formatCurrency(Number(service.price), currency, locale);
+  if (locale === "en") return `Starting from ${formattedPrice}${suffix}`;
+  return `Tersedia mulai ${formattedPrice}${suffix}`;
 }
 
-export function getServiceMetaText(service: LandingService) {
-  return `${serviceTypeLabel(service.serviceType)} - ${serviceUnitLabel(service.unit)} - ${formatDurationHours(service.durationHours)}`;
+export function getServiceMetaText(service: LandingService, locale: Locale = "id") {
+  return `${serviceTypeLabel(service.serviceType, locale)} - ${serviceUnitLabel(service.unit, locale)} - ${formatDurationHours(service.durationHours, locale)}`;
 }
 
-export function getFallbackServiceDescription(service: LandingService) {
+export function getFallbackServiceDescription(service: LandingService, locale: Locale = "id") {
+  if (locale === "en") {
+    const unitText = service.unit === "KILOGRAM" ? "weight-based" : "per item";
+    return `${serviceTypeLabel(service.serviceType, locale)} ${unitText} laundry service with reliable turnaround time.`;
+  }
   const unitText = service.unit === "KILOGRAM" ? "berbasis berat" : "per item";
-  return `Layanan ${serviceTypeLabel(service.serviceType).toLowerCase()} ${unitText} dengan estimasi pengerjaan yang jelas.`;
+  return `Layanan ${serviceTypeLabel(service.serviceType, locale).toLowerCase()} ${unitText} dengan estimasi pengerjaan yang jelas.`;
 }
 
 export function serviceUnitShort(unit: ServiceUnit) {

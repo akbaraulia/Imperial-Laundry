@@ -1,8 +1,8 @@
-# Landing Page Imperial Laundry
+# Landing Page Demo Laundry
 
 ## Tujuan
 
-Landing page publik dibuat untuk menampilkan Imperial Laundry sebagai bisnis laundry modern, profesional, bersih, dan terpercaya. Halaman ini ditujukan untuk calon pelanggan, bukan untuk operator internal.
+Landing page publik dibuat untuk menampilkan Demo Laundry sebagai bisnis laundry modern, profesional, bersih, dan terpercaya. Halaman ini ditujukan untuk calon pelanggan, bukan untuk operator internal.
 
 ## Route Structure
 

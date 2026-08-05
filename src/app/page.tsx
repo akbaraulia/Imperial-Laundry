@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { brandConfig } from "@/config/brand";
+import { demoConfig } from "@/config/demo";
 import { AboutSection } from "@/components/landing/AboutSection";
 import { BenefitsSection } from "@/components/landing/BenefitsSection";
 import { ContactSection } from "@/components/landing/ContactSection";
@@ -14,28 +16,28 @@ import { createPhoneUrl, createWhatsAppUrl, type LandingProfile, type LandingSer
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
-  title: "Imperial Laundry - Laundry Profesional, Bersih dan Tepat Waktu",
-  description: "Layanan laundry regular dan express dengan harga transparan, proses terstruktur, dan hasil yang dapat diandalkan.",
-  applicationName: "Imperial Laundry",
-  keywords: ["laundry profesional", "laundry regular", "laundry express", "cuci setrika", "Imperial Laundry"],
+  title: brandConfig.landingTitle,
+  description: brandConfig.seoDescription,
+  applicationName: brandConfig.productName,
+  keywords: [...brandConfig.seoKeywords],
   robots: {
     index: true,
     follow: true,
   },
   openGraph: {
-    title: "Imperial Laundry - Laundry Profesional",
-    description: "Laundry regular dan express dengan harga transparan, proses terstruktur, dan hasil yang dapat diandalkan.",
+    title: brandConfig.landingTitle,
+    description: brandConfig.seoDescription,
     type: "website",
-    locale: "id_ID",
+    locale: brandConfig.openGraphLocale,
   },
 };
 
 const fallbackProfile: LandingProfile = {
-  businessName: "Imperial Laundry",
-  tagline: "Bersih, Rapi, Tepat Waktu",
-  address: "Alamat bisnis belum diatur",
-  phone: "",
-  email: null,
+  businessName: demoConfig.businessName,
+  tagline: demoConfig.tagline,
+  address: demoConfig.address,
+  phone: demoConfig.phone,
+  email: demoConfig.email,
   website: null,
   logoPath: null,
 };
@@ -51,7 +53,12 @@ async function getLandingData() {
       }),
     ]);
 
+    const locale = (profile?.locale as "id" | "en") || "id";
+    const currency = (profile?.currency as "IDR" | "USD") || "IDR";
+
     return {
+      locale,
+      currency,
       profile: profile
         ? {
             businessName: profile.businessName || fallbackProfile.businessName,
@@ -66,7 +73,7 @@ async function getLandingData() {
       services: services satisfies LandingService[],
     };
   } catch {
-    return { profile: fallbackProfile, services: [] as LandingService[] };
+    return { locale: "id" as const, currency: "IDR" as const, profile: fallbackProfile, services: [] as LandingService[] };
   }
 }
 
@@ -86,7 +93,7 @@ function buildLocalBusinessJsonLd(profile: LandingProfile) {
 }
 
 export default async function LandingPage() {
-  const [{ profile, services }, user] = await Promise.all([getLandingData(), getCurrentUser()]);
+  const [{ locale, currency, profile, services }, user] = await Promise.all([getLandingData(), getCurrentUser()]);
   const phoneHref = createPhoneUrl(profile.phone);
   const whatsAppHref = createWhatsAppUrl(profile.phone, `Halo ${profile.businessName}, saya ingin bertanya tentang layanan laundry.`);
   const contactHref = whatsAppHref || phoneHref || (profile.email ? `mailto:${profile.email}` : null);
@@ -99,18 +106,18 @@ export default async function LandingPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(buildLocalBusinessJsonLd(profile)) }}
       />
       <div className="min-h-screen bg-white">
-        <PublicNavbar businessName={profile.businessName} logoPath={profile.logoPath} isAuthenticated={Boolean(user)} />
+        <PublicNavbar businessName={profile.businessName} logoPath={profile.logoPath} isAuthenticated={Boolean(user)} locale={locale} />
         <main>
-          <HeroSection profile={profile} contactHref={contactHref} />
-          <TrustStrip />
-          <ServicesSection services={services} />
-          <ProcessSection />
-          <BenefitsSection />
-          <FeatureSpotlight />
-          <AboutSection profile={profile} />
-          <ContactSection profile={profile} contactHref={contactHref} phoneHref={phoneHref} />
+          <HeroSection profile={profile} contactHref={contactHref} locale={locale} />
+          <TrustStrip locale={locale} />
+          <ServicesSection services={services} locale={locale} currency={currency} />
+          <ProcessSection locale={locale} />
+          <BenefitsSection businessName={profile.businessName} locale={locale} />
+          <FeatureSpotlight businessName={profile.businessName} locale={locale} />
+          <AboutSection profile={profile} locale={locale} />
+          <ContactSection profile={profile} contactHref={contactHref} phoneHref={phoneHref} locale={locale} />
         </main>
-        <PublicFooter profile={profile} isAuthenticated={Boolean(user)} />
+        <PublicFooter profile={profile} isAuthenticated={Boolean(user)} locale={locale} />
       </div>
     </>
   );

@@ -4,7 +4,9 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent } from "@/components/ui/Card";
 import { FormError } from "@/components/ui/FormError";
 import { PERMISSIONS, requirePermission } from "@/lib/auth/permissions";
+import { getDictionary, type Locale } from "@/lib/i18n";
 import { prisma } from "@/lib/prisma";
+import { BusinessProfileService } from "@/services/BusinessProfileService";
 import { ComplaintService } from "@/services/ComplaintService";
 
 export default async function EditComplaintPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> }) {
@@ -13,9 +15,17 @@ export default async function EditComplaintPage({ params, searchParams }: { para
   const complaint = await new ComplaintService().getComplaintById(Number(id));
   const orders = await prisma.order.findMany({ where: { id: complaint.orderId }, include: { customer: true } });
 
+  const profile = await new BusinessProfileService().getProfile();
+  const locale = (profile?.locale as Locale) || "id";
+  const dict = getDictionary(locale);
+  const isEn = locale === "en";
+
   return (
     <div className="grid gap-6">
-      <PageHeader title="Ubah Komplain" description={complaint.complaintCode} />
+      <PageHeader
+        title={isEn ? "Edit Complaint" : "Ubah Komplain"}
+        description={complaint.complaintCode}
+      />
       <FormError message={query.error} />
       <Card>
         <CardContent>
@@ -31,6 +41,7 @@ export default async function EditComplaintPage({ params, searchParams }: { para
               compensationAmount: complaint.compensationAmount,
             }}
             lockedOrder
+            locale={locale}
           />
         </CardContent>
       </Card>

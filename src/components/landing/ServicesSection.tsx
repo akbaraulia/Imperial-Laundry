@@ -17,7 +17,17 @@ const cardColors = [
   { from: "from-rose-500", to: "to-pink-700", glow: "shadow-rose-200/60" },
 ];
 
-export function ServicesSection({ services }: { services: LandingService[] }) {
+export function ServicesSection({
+  services,
+  locale = "id",
+  currency = "IDR",
+}: {
+  services: LandingService[];
+  locale?: "id" | "en";
+  currency?: "IDR" | "USD";
+}) {
+  const isEn = locale === "en";
+
   return (
     <section id="services" className="relative bg-[#F8F6F0] px-4 py-24 sm:px-6 lg:px-8">
       {/* Background accent */}
@@ -30,13 +40,17 @@ export function ServicesSection({ services }: { services: LandingService[] }) {
       <div className="mx-auto max-w-7xl">
         {/* Section header */}
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#C4A052]">Layanan</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#C4A052]">
+            {isEn ? "SERVICES" : "LAYANAN"}
+          </p>
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0B1736] sm:text-4xl">
-            Layanan untuk{" "}
-            <span className="gradient-text">Setiap Kebutuhan</span>
+            {isEn ? "Services for " : "Layanan untuk "}
+            <span className="gradient-text">{isEn ? "Every Need" : "Setiap Kebutuhan"}</span>
           </h2>
           <p className="mt-4 text-base leading-7 text-slate-600">
-            Pilih layanan sesuai kebutuhan pakaian, waktu pengerjaan, dan jenis item yang ingin dirawat.
+            {isEn
+              ? "Choose tailored services according to your clothing needs, turnaround time, and item care requirements."
+              : "Pilih layanan sesuai kebutuhan pakaian, waktu pengerjaan, dan jenis item yang ingin dirawat."}
           </p>
         </div>
 
@@ -56,7 +70,7 @@ export function ServicesSection({ services }: { services: LandingService[] }) {
                       <ServiceIcon service={service} />
                     </span>
                     <span className="rounded-full border border-[#C4A052]/30 bg-gradient-to-r from-[#C4A052]/10 to-amber-50 px-3 py-1 text-xs font-semibold text-[#7A6227]">
-                      {serviceTypeLabel(service.serviceType)}
+                      {serviceTypeLabel(service.serviceType, locale)}
                     </span>
                   </div>
 
@@ -64,14 +78,16 @@ export function ServicesSection({ services }: { services: LandingService[] }) {
                     {service.name}
                   </h3>
                   <p className="mt-3 flex-1 text-sm leading-6 text-slate-600">
-                    {service.description || getFallbackServiceDescription(service)}
+                    {service.description || getFallbackServiceDescription(service, locale)}
                   </p>
 
                   <div className="mt-5 flex items-end justify-between border-t border-slate-100 pt-4">
                     <div>
-                      <p className="text-base font-bold text-[#1D4ED8]">{getServicePriceText(service)}</p>
+                      <p className="text-base font-bold text-[#1D4ED8]">
+                        {getServicePriceText(service, locale, currency)}
+                      </p>
                       <p className="mt-1 flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                        <Clock size={12} aria-hidden /> {getServiceMetaText(service)}
+                        <Clock size={12} aria-hidden /> {getServiceMetaText(service, locale)}
                       </p>
                     </div>
                     <span className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-50 text-slate-400 transition group-hover:bg-[#1D4ED8]/10 group-hover:text-[#1D4ED8]">
@@ -86,7 +102,9 @@ export function ServicesSection({ services }: { services: LandingService[] }) {
           <div className="mt-12 rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
             <Shirt size={40} className="mx-auto text-slate-300" />
             <p className="mt-4 text-sm text-slate-500">
-              Layanan aktif belum tersedia. Silakan hubungi kami untuk informasi layanan terbaru.
+              {isEn
+                ? "No active services available at the moment. Please contact us for details."
+                : "Layanan aktif belum tersedia. Silakan hubungi kami untuk informasi layanan terbaru."}
             </p>
           </div>
         )}

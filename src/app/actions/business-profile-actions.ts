@@ -12,6 +12,7 @@ export async function updateBusinessProfileAction(formData: FormData) {
     await new BusinessProfileService().update(
       {
         businessName: getStringValue(formData, "businessName"),
+        shortName: getStringValue(formData, "shortName"),
         tagline: getStringValue(formData, "tagline"),
         address: getStringValue(formData, "address"),
         phone: getStringValue(formData, "phone"),
@@ -19,6 +20,18 @@ export async function updateBusinessProfileAction(formData: FormData) {
         website: getStringValue(formData, "website"),
         taxNumber: getStringValue(formData, "taxNumber"),
         receiptFooter: getStringValue(formData, "receiptFooter"),
+        primaryColor: getStringValue(formData, "primaryColor"),
+        secondaryColor: getStringValue(formData, "secondaryColor"),
+        accentColor: getStringValue(formData, "accentColor"),
+        backgroundColor: getStringValue(formData, "backgroundColor"),
+        surfaceColor: getStringValue(formData, "surfaceColor"),
+        textColor: getStringValue(formData, "textColor"),
+        themePreset: getStringValue(formData, "themePreset"),
+        locale: getStringValue(formData, "locale"),
+        currency: getStringValue(formData, "currency"),
+        timezone: getStringValue(formData, "timezone"),
+        dateFormat: getStringValue(formData, "dateFormat"),
+        timeFormat: getStringValue(formData, "timeFormat"),
       },
       {
         logo: getOptionalFile(formData, "logo"),
@@ -32,5 +45,7 @@ export async function updateBusinessProfileAction(formData: FormData) {
   }
 
   revalidatePath("/business-profile");
+  revalidatePath("/");
+  revalidatePath("/dashboard");
   redirect("/business-profile");
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import {
   BarChart3,
   Bell,
@@ -14,8 +15,8 @@ import {
   Users,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
+import { brandConfig } from "@/config/brand";
 import type { NavigationItem } from "@/components/layout/navigation";
-import { APP_NAME } from "@/lib/constants";
 
 const icons = {
   dashboard: Gauge,
@@ -43,19 +44,43 @@ const iconColors: Record<string, string> = {
   notifications: "text-yellow-400",
 };
 
-export function Sidebar({ items }: { items: NavigationItem[] }) {
+interface BrandInfo {
+  name: string;
+  shortName: string;
+  logoPath?: string | null;
+}
+
+export function Sidebar({
+  items,
+  brandInfo,
+}: {
+  items: NavigationItem[];
+  brandInfo?: BrandInfo;
+}) {
   const pathname = usePathname();
+  const name = brandInfo?.name || brandConfig.productName;
+  const initials = brandInfo?.shortName || brandConfig.productInitials;
 
   return (
     <aside className="sidebar-dots hidden w-64 shrink-0 flex-col bg-[var(--sidebar-bg)] lg:flex">
       {/* Logo area */}
       <div className="flex h-16 items-center gap-3 border-b border-white/[0.07] px-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#1D4ED8] to-blue-500 text-sm font-bold text-white shadow-lg shadow-blue-900/40">
-          IL
-        </div>
-        <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#C4A052]">LMS</p>
-          <p className="text-sm font-semibold text-white">{APP_NAME}</p>
+        {brandInfo?.logoPath ? (
+          <Image
+            src={brandInfo.logoPath}
+            alt={name}
+            width={36}
+            height={36}
+            className="h-9 w-9 rounded-xl object-contain shadow-md"
+          />
+        ) : (
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[var(--landing-blue,#1D4ED8)] to-blue-500 text-sm font-bold text-white shadow-lg shadow-blue-900/40">
+            {initials}
+          </div>
+        )}
+        <div className="min-w-0 flex-1 truncate">
+          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[var(--landing-gold,#C4A052)]">LMS</p>
+          <p className="truncate text-sm font-semibold text-white">{name}</p>
         </div>
         {/* Active indicator */}
         <div className="ml-auto flex items-center gap-1">
@@ -111,7 +136,7 @@ export function Sidebar({ items }: { items: NavigationItem[] }) {
       {/* Bottom gradient fade */}
       <div className="h-px w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
       <div className="px-5 py-4">
-        <p className="text-[10px] text-slate-600">Imperial Laundry &copy; {new Date().getFullYear()}</p>
+        <p className="text-[10px] text-slate-600">{name} &copy; {new Date().getFullYear()}</p>
       </div>
     </aside>
   );

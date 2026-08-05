@@ -29,46 +29,56 @@ function ConnectorArrow() {
   );
 }
 
-const steps = [
-  {
-    number: "01",
-    title: "Pilih Layanan",
-    description: "Tentukan layanan regular, express, kilogram, atau satuan sesuai kebutuhan.",
-    color: "from-blue-600 to-indigo-700",
-    bg: "bg-blue-50",
-    border: "border-blue-200",
-    topBar: "bg-gradient-to-r from-blue-600 to-indigo-500",
-  },
-  {
-    number: "02",
-    title: "Serahkan Cucian",
-    description: "Cucian diterima dan dicatat agar detail pesanan tetap rapi dan terverifikasi.",
-    color: "from-[#C4A052] to-amber-600",
-    bg: "bg-amber-50",
-    border: "border-amber-200",
-    topBar: "bg-gradient-to-r from-[#C4A052] to-amber-500",
-  },
-  {
-    number: "03",
-    title: "Cucian Diproses",
-    description: "Tim memproses cucian berdasarkan jenis layanan dan estimasi pengerjaan.",
-    color: "from-emerald-600 to-teal-700",
-    bg: "bg-emerald-50",
-    border: "border-emerald-200",
-    topBar: "bg-gradient-to-r from-emerald-600 to-teal-500",
-  },
-  {
-    number: "04",
-    title: "Ambil Bersih dan Rapi",
-    description: "Pesanan siap diambil setelah proses selesai dan pembayaran tercatat.",
-    color: "from-violet-600 to-purple-700",
-    bg: "bg-violet-50",
-    border: "border-violet-200",
-    topBar: "bg-gradient-to-r from-violet-600 to-purple-500",
-  },
-];
+export function ProcessSection({ locale = "id" }: { locale?: "id" | "en" }) {
+  const isEn = locale === "en";
 
-export function ProcessSection() {
+  const steps = [
+    {
+      number: "01",
+      title: isEn ? "Choose Service" : "Pilih Layanan",
+      description: isEn
+        ? "Select regular, express, kilogram, or piece-based service according to your needs."
+        : "Tentukan layanan regular, express, kilogram, atau satuan sesuai kebutuhan.",
+      color: "from-blue-600 to-indigo-700",
+      bg: "bg-blue-50",
+      border: "border-blue-200",
+      topBar: "bg-gradient-to-r from-blue-600 to-indigo-500",
+    },
+    {
+      number: "02",
+      title: isEn ? "Drop Off Garments" : "Serahkan Cucian",
+      description: isEn
+        ? "Garments are received and logged to keep order details organized and verified."
+        : "Cucian diterima dan dicatat agar detail pesanan tetap rapi dan terverifikasi.",
+      color: "from-[#C4A052] to-amber-600",
+      bg: "bg-amber-50",
+      border: "border-amber-200",
+      topBar: "bg-gradient-to-r from-[#C4A052] to-amber-500",
+    },
+    {
+      number: "03",
+      title: isEn ? "Washing & Processing" : "Cucian Diproses",
+      description: isEn
+        ? "Our team processes your laundry based on service type and turnaround schedule."
+        : "Tim memproses cucian berdasarkan jenis layanan dan estimasi pengerjaan.",
+      color: "from-emerald-600 to-teal-700",
+      bg: "bg-emerald-50",
+      border: "border-emerald-200",
+      topBar: "bg-gradient-to-r from-emerald-600 to-teal-500",
+    },
+    {
+      number: "04",
+      title: isEn ? "Clean & Fresh Pickup" : "Ambil Bersih dan Rapi",
+      description: isEn
+        ? "Your order is ready for pickup once processing is completed and payment is logged."
+        : "Pesanan siap diambil setelah proses selesai dan pembayaran tercatat.",
+      color: "from-violet-600 to-purple-700",
+      bg: "bg-violet-50",
+      border: "border-violet-200",
+      topBar: "bg-gradient-to-r from-violet-600 to-purple-500",
+    },
+  ];
+
   return (
     <section id="process" className="relative overflow-hidden bg-white px-4 py-24 sm:px-6 lg:px-8">
       {/* Background decoration */}
@@ -80,13 +90,17 @@ export function ProcessSection() {
 
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#C4A052]">Cara Kerja</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#C4A052]">
+            {isEn ? "HOW IT WORKS" : "CARA KERJA"}
+          </p>
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0B1736] sm:text-4xl">
-            Proses yang{" "}
-            <span className="gradient-text">Simpel & Terstruktur</span>
+            {isEn ? "Simple & Structured " : "Proses yang "}
+            <span className="gradient-text">{isEn ? "Workflow" : "Simpel & Terstruktur"}</span>
           </h2>
           <p className="mt-4 text-sm leading-7 text-slate-500">
-            Empat langkah mudah dari serah terima hingga pengambilan cucian yang bersih dan rapi.
+            {isEn
+              ? "Four simple steps from drop-off to picking up fresh, neatly folded laundry."
+              : "Empat langkah mudah dari serah terima hingga pengambilan cucian yang bersih dan rapi."}
           </p>
         </div>
 

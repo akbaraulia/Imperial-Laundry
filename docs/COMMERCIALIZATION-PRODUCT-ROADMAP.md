@@ -1,12 +1,12 @@
-# Laundry Management System - Commercialization Project Brief
+# LaundryFlow - Commercialization Project Brief
 
-> Dokumen ini adalah source of truth awal untuk Product Manager AI/ChatGPT yang mengelola proses komersialisasi Laundry Management System.
+> Dokumen ini adalah source of truth awal untuk Product Manager AI/ChatGPT yang mengelola proses komersialisasi LaundryFlow.
 >
 > Audit terakhir: 2 Agustus 2026. Harga menggunakan USD dan merupakan rekomendasi harga jual source code, bukan estimasi biaya development freelance.
 
 ## 1. Instruksi untuk ChatGPT sebagai Product Manager
 
-Anda adalah Product Manager untuk produk source-code bernama sementara **Laundry Management System**. Tujuan utama Anda adalah membawa produk dari development build menjadi produk digital yang mudah dipasang, mudah dikustomisasi, aman, terdokumentasi, dan layak dijual secara global.
+Anda adalah Product Manager untuk produk source-code **LaundryFlow**. Tujuan utama Anda adalah membawa produk dari development build menjadi produk digital yang mudah dipasang, mudah dikustomisasi, aman, terdokumentasi, dan layak dijual secara global.
 
 Gunakan dokumen ini sebagai baseline. Sebelum menyatakan sebuah target selesai:
 
@@ -151,9 +151,9 @@ SaaS baru boleh diklaim setelah tersedia tenant isolation, subscription/billing,
 
 - Perbaiki seluruh high-severity dependency vulnerability dan jalankan regression test penuh.
 - Hilangkan dua lint warning dan jadikan lint zero-warning untuk release.
-- Perbaiki mojibake/encoding seperti karakter `â...` dan judul alert yang rusak di dashboard.
+- Perbaiki mojibake, replacement characters, dan judul alert yang rusak di dashboard.
 - Commit fix React list-key dan pastikan worktree release bersih.
-- Hilangkan hardcoded `Imperial Laundry`, `IL`, metadata SEO, footer, copy landing, dan nilai brand lain dari source product.
+- Hilangkan hardcoded sample brand, metadata SEO, footer, copy landing, dan nilai brand lain dari source product.
 - Sediakan konfigurasi brand/default demo yang jelas dan mudah diganti.
 - Tambahkan `LICENSE`, `CHANGELOG.md`, semantic version `1.0.0`, dan release notes.
 - Tentukan lisensi Gumroad yang membatasi satu end-product per license dan melarang redistribusi source as-is.
@@ -203,7 +203,7 @@ Yang diperlukan adalah **commercial UI hardening**:
 - Ubah warna/brand menjadi configurable dan gunakan demo brand netral.
 - Kurangi elemen dekoratif yang membuat dashboard terlalu marketing-like bila mengganggu scanning.
 - Pastikan semua tabel, filter, pagination, form, empty state, error state, dan print layout konsisten.
-- Hilangkan copy yang terlalu spesifik ke Imperial Laundry.
+- Hilangkan copy yang terlalu spesifik ke sample business.
 - Pastikan responsive behavior dibuktikan dengan screenshot, bukan asumsi dari class CSS.
 - Tambahkan onboarding/setup checklist, bukan redesign total.
 - Siapkan dua preset visual maksimal pada awalnya: Light Professional dan Dark Sidebar. Jangan membuat theme builder sebelum ada pembeli.
@@ -451,4 +451,3 @@ Produk pertama berfungsi sebagai entry point yang memberi nilai nyata. Jangan se
 1. Buat **v1.0 Commercial Hardening** sebagai milestone; jangan mulai multi-branch atau SaaS.
 2. Selesaikan P0: security dependency, encoding/lint/key issue, white-label baseline, license, English docs, clean package, E2E, dan live demo.
 3. Launch Gumroad di $39 untuk early buyers, naikkan ke $49 setelah 20 buyer atau 14 hari, lalu gunakan feedback nyata untuk CodeCanyon submission.
-

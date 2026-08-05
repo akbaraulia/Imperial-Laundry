@@ -1,4 +1,5 @@
 import { PrismaBetterSqlite3 } from "@prisma/adapter-better-sqlite3";
+import { demoConfig } from "../src/config/demo";
 import { PrismaClient } from "../src/generated/prisma/client";
 import type { ComplaintCategory, ComplaintPriority, ComplaintStatus, OrderPaymentStatus, PaymentMethod, PaymentStatus } from "../src/generated/prisma/client";
 import { hashPassword } from "../src/lib/auth/password";
@@ -6,18 +7,10 @@ import { hashPassword } from "../src/lib/auth/password";
 const adapter = new PrismaBetterSqlite3({ url: process.env.DATABASE_URL || "file:./dev.db" });
 const prisma = new PrismaClient({ adapter });
 
-const password = "Laundry123!";
-
 async function seedUsers() {
-  const passwordHash = await hashPassword(password);
-  const users = [
-    { name: "Owner Laundry", email: "owner@laundry.local", role: "OWNER" as const },
-    { name: "Admin Laundry", email: "admin@laundry.local", role: "ADMIN" as const },
-    { name: "Kasir Laundry", email: "cashier@laundry.local", role: "CASHIER" as const },
-    { name: "Operator Laundry", email: "operator@laundry.local", role: "OPERATOR" as const },
-  ];
+  const passwordHash = await hashPassword(demoConfig.loginPassword);
 
-  for (const user of users) {
+  for (const user of demoConfig.users) {
     await prisma.user.upsert({
       where: { email: user.email },
       update: { name: user.name, role: user.role, status: "ACTIVE" },
@@ -29,12 +22,18 @@ async function seedUsers() {
 async function seedBusinessProfile() {
   const existing = await prisma.businessProfile.findFirst();
   const data = {
-    businessName: "Imperial Laundry",
-    tagline: "Bersih, Rapi, Tepat Waktu",
-    address: "Jl. Contoh No. 10, Bogor",
-    phone: "0812-0000-0000",
-    email: "hello@imperiallaundry.local",
-    receiptFooter: "Terima kasih telah menggunakan layanan kami.",
+    businessName: demoConfig.businessName,
+    shortName: "LF",
+    tagline: "Clean, Neat, On Time",
+    address: demoConfig.address,
+    phone: demoConfig.phone,
+    email: demoConfig.email,
+    receiptFooter: "Thank you for choosing our laundry service.",
+    locale: "en",
+    currency: "USD",
+    timezone: "Asia/Jakarta",
+    dateFormat: "DD/MM/YYYY",
+    timeFormat: "24h",
   };
 
   if (existing) {
@@ -46,18 +45,18 @@ async function seedBusinessProfile() {
 
 async function seedCustomers() {
   const customers = [
-    ["CUS-000001", "Rina Permatasari", "0812-1100-0001", "rina@example.local", "Jl. Pajajaran No. 21"],
-    ["CUS-000002", "Budi Santoso", "0812-1100-0002", "budi@example.local", "Jl. Sudirman No. 8"],
-    ["CUS-000003", "Siti Aminah", "0812-1100-0003", "siti@example.local", "Perumahan Yasmin Blok A2"],
-    ["CUS-000004", "Dimas Pratama", "0812-1100-0004", "dimas@example.local", "Jl. Ahmad Yani No. 17"],
-    ["CUS-000005", "Maya Lestari", "0812-1100-0005", "maya@example.local", "Jl. Merdeka No. 45"],
-    ["CUS-000006", "Agus Hidayat", "0812-1100-0006", "agus@example.local", "Jl. Siliwangi No. 3"],
-    ["CUS-000007", "Nadia Putri", "0812-1100-0007", "nadia@example.local", "Jl. Veteran No. 11"],
-    ["CUS-000008", "Fajar Nugroho", "0812-1100-0008", "fajar@example.local", "Jl. Mawar No. 6"],
-    ["CUS-000009", "Tari Wulandari", "0812-1100-0009", "tari@example.local", "Jl. Melati No. 9"],
-    ["CUS-000010", "Yoga Saputra", "0812-1100-0010", "yoga@example.local", "Jl. Kenanga No. 12"],
-    ["CUS-000011", "Lukman Hakim", "0812-1100-0011", "lukman@example.local", "Jl. Anggrek No. 14"],
-    ["CUS-000012", "Intan Maharani", "0812-1100-0012", "intan@example.local", "Jl. Cemara No. 18"],
+    ["CUS-000001", "Sarah Jenkins", "0812-1100-0001", "sarah@example.local", "21 Pajajaran St"],
+    ["CUS-000002", "David Miller", "0812-1100-0002", "david@example.local", "8 Sudirman Ave"],
+    ["CUS-000003", "Emily Watson", "0812-1100-0003", "emily@example.local", "Yasmin Housing Block A2"],
+    ["CUS-000004", "James Wilson", "0812-1100-0004", "james@example.local", "17 Victory Blvd"],
+    ["CUS-000005", "Sophia Martinez", "0812-1100-0005", "sophia@example.local", "45 Freedom St"],
+    ["CUS-000006", "Michael Brown", "0812-1100-0006", "michael@example.local", "3 Heritage Rd"],
+    ["CUS-000007", "Olivia Davis", "0812-1100-0007", "olivia@example.local", "11 Veteran Way"],
+    ["CUS-000008", "Daniel Anderson", "0812-1100-0008", "daniel@example.local", "6 Rose Lane"],
+    ["CUS-000009", "Emma Thomas", "0812-1100-0009", "emma@example.local", "9 Jasmine St"],
+    ["CUS-000010", "Alexander White", "0812-1100-0010", "alex@example.local", "12 Lily Ave"],
+    ["CUS-000011", "Jessica Taylor", "0812-1100-0011", "jessica@example.local", "14 Orchid Rd"],
+    ["CUS-000012", "Christopher Harris", "0812-1100-0012", "chris@example.local", "18 Pine St"],
   ] as const;
 
   for (const [customerCode, name, phone, email, address] of customers) {
@@ -71,14 +70,14 @@ async function seedCustomers() {
 
 async function seedServices() {
   const services = [
-    ["SRV-000001", "Cuci Kering Regular", "REGULAR", "KILOGRAM", 7000, 48, true],
-    ["SRV-000002", "Cuci Setrika Regular", "REGULAR", "KILOGRAM", 9000, 48, true],
-    ["SRV-000003", "Cuci Kering Express", "EXPRESS", "KILOGRAM", 12000, 24, true],
-    ["SRV-000004", "Cuci Setrika Express", "EXPRESS", "KILOGRAM", 15000, 24, true],
-    ["SRV-000005", "Setrika Saja", "REGULAR", "KILOGRAM", 6000, 24, true],
-    ["SRV-000006", "Cuci Bed Cover", "REGULAR", "PIECE", 35000, 72, true],
-    ["SRV-000007", "Cuci Sepatu", "EXPRESS", "PIECE", 45000, 48, false],
-    ["SRV-000008", "Dry Cleaning Jas", "EXPRESS", "PIECE", 65000, 72, true],
+    ["SRV-000001", "Regular Dry Wash", "REGULAR", "KILOGRAM", 7, 48, true],
+    ["SRV-000002", "Regular Wash & Iron", "REGULAR", "KILOGRAM", 9, 48, true],
+    ["SRV-000003", "Express Dry Wash", "EXPRESS", "KILOGRAM", 12, 24, true],
+    ["SRV-000004", "Express Wash & Iron", "EXPRESS", "KILOGRAM", 15, 24, true],
+    ["SRV-000005", "Press Only", "REGULAR", "KILOGRAM", 6, 24, true],
+    ["SRV-000006", "Bed Cover Wash", "REGULAR", "PIECE", 35, 72, true],
+    ["SRV-000007", "Shoe Cleaning", "EXPRESS", "PIECE", 45, 48, false],
+    ["SRV-000008", "Suit Dry Cleaning", "EXPRESS", "PIECE", 65, 72, true],
   ] as const;
 
   for (const [serviceCode, name, serviceType, unit, price, durationHours, isActive] of services) {
@@ -93,7 +92,7 @@ async function seedServices() {
         price,
         durationHours,
         isActive,
-        description: `${name} untuk kebutuhan operasional laundry harian.`,
+        description: `Professional ${name.toLowerCase()} for daily laundry needs.`,
       },
     });
   }
@@ -137,8 +136,8 @@ async function seedOrders() {
     const secondSubtotal = index % 3 === 0 ? Math.round((secondWeight ?? secondQuantity ?? 1) * secondService.price) : 0;
     const subtotal = firstSubtotal + secondSubtotal;
     const discountType = index % 5 === 0 ? "FIXED" : index % 7 === 0 ? "PERCENTAGE" : null;
-    const discountValue = discountType === "FIXED" ? 3000 : discountType === "PERCENTAGE" ? 10 : null;
-    const discountAmount = discountType === "FIXED" ? 3000 : discountType === "PERCENTAGE" ? Math.round(subtotal * 0.1) : 0;
+    const discountValue = discountType === "FIXED" ? 3 : discountType === "PERCENTAGE" ? 10 : null;
+    const discountAmount = discountType === "FIXED" ? 3 : discountType === "PERCENTAGE" ? Math.round(subtotal * 0.1) : 0;
     const totalAmount = subtotal - discountAmount;
     const status = statuses[index % statuses.length];
     const paymentSeeds: { paymentCode: string; method: PaymentMethod; amount: number; status: PaymentStatus }[] =
@@ -179,7 +178,7 @@ async function seedOrders() {
         estimatedCompletionAt: addHours(receivedAt, maxDuration),
         completedAt: status === "COMPLETED" ? addHours(receivedAt, maxDuration + 2) : null,
         cancelledAt: status === "CANCELLED" ? addHours(receivedAt, 6) : null,
-        notes: `Pesanan seed ${index + 1}`,
+        notes: `Seed order #${index + 1}`,
         updatedById: admin.id,
       },
       create: {
@@ -198,7 +197,7 @@ async function seedOrders() {
         estimatedCompletionAt: addHours(receivedAt, maxDuration),
         completedAt: status === "COMPLETED" ? addHours(receivedAt, maxDuration + 2) : null,
         cancelledAt: status === "CANCELLED" ? addHours(receivedAt, 6) : null,
-        notes: `Pesanan seed ${index + 1}`,
+        notes: `Seed order #${index + 1}`,
         createdById: cashier.id,
         updatedById: admin.id,
       },
@@ -212,7 +211,7 @@ async function seedOrders() {
         weightKg: firstWeight,
         unitPrice: firstService.price,
         subtotal: firstSubtotal,
-        description: "Item utama",
+        description: "Main garment item",
       },
     });
     if (index % 3 === 0) {
@@ -224,7 +223,7 @@ async function seedOrders() {
           weightKg: secondWeight,
           unitPrice: secondService.price,
           subtotal: secondSubtotal,
-          description: "Item tambahan",
+          description: "Additional item",
         },
       });
     }
@@ -238,14 +237,14 @@ async function seedOrders() {
           previousStatus: historyIndex === 0 ? null : flow[historyIndex - 1],
           newStatus: flow[historyIndex],
           changedById: historyIndex === 0 ? cashier.id : admin.id,
-          notes: historyIndex === 0 ? "Pesanan diterima dari seed." : "Perubahan status seed.",
+          notes: historyIndex === 0 ? "Order received from seed." : "Seed status update.",
           createdAt: addHours(receivedAt, historyIndex * 4),
         },
       });
     }
     if (status === "CANCELLED") {
       await prisma.orderStatusHistory.create({
-        data: { orderId: order.id, previousStatus: "RECEIVED", newStatus: "CANCELLED", changedById: admin.id, notes: "Dibatalkan dari seed.", createdAt: addHours(receivedAt, 6) },
+        data: { orderId: order.id, previousStatus: "RECEIVED", newStatus: "CANCELLED", changedById: admin.id, notes: "Cancelled from seed.", createdAt: addHours(receivedAt, 6) },
       });
     }
 
@@ -258,12 +257,12 @@ async function seedOrders() {
           amount: payment.amount,
           status: payment.status,
           referenceNumber: payment.method === "CASH" ? null : `REF-${payment.paymentCode}`,
-          notes: "Pembayaran seed",
+          notes: "Seed payment",
           recordedById: cashier.id,
           verifiedById: payment.status === "VERIFIED" ? owner.id : null,
           verifiedAt: payment.status === "VERIFIED" ? addHours(receivedAt, 2) : null,
           rejectedAt: payment.status === "REJECTED" ? addHours(receivedAt, 2) : null,
-          rejectionReason: payment.status === "REJECTED" ? "Bukti pembayaran tidak sesuai." : null,
+          rejectionReason: payment.status === "REJECTED" ? "Payment proof does not match." : null,
         },
       });
     }
@@ -297,18 +296,18 @@ async function seedComplaintsAndNotifications() {
     handledById?: number;
     resolution?: string;
   }[] = [
-    { code: "CMP-20260708-0001", orderIndex: 0, category: "LATE_COMPLETION", priority: "HIGH", status: "OPEN", title: "Pesanan terlambat selesai", description: "Pelanggan mengeluhkan pesanan belum siap sesuai estimasi.", compensationAmount: 0 },
-    { code: "CMP-20260708-0002", orderIndex: 1, category: "DAMAGED_ITEM", priority: "CRITICAL", status: "ASSIGNED", title: "Kancing jas rusak", description: "Kancing jas pelanggan rusak setelah proses dry cleaning.", compensationAmount: 175000, assignedToId: admin.id, approvedById: owner.id },
-    { code: "CMP-20260708-0003", orderIndex: 2, category: "STAIN_REMAINS", priority: "MEDIUM", status: "INVESTIGATING", title: "Noda masih terlihat", description: "Noda pada kemeja putih masih terlihat setelah pencucian.", compensationAmount: 25000, assignedToId: operator.id },
-    { code: "CMP-20260708-0004", orderIndex: 3, category: "PAYMENT_ISSUE", priority: "LOW", status: "WAITING_CUSTOMER", title: "Konfirmasi transfer ganda", description: "Pelanggan meminta pengecekan pembayaran yang dikirim dua kali.", compensationAmount: 0, assignedToId: cashier.id },
-    { code: "CMP-20260708-0005", orderIndex: 4, category: "WRONG_SERVICE", priority: "HIGH", status: "RESOLVED", title: "Salah paket layanan", description: "Pesanan regular tercatat sebagai express.", compensationAmount: 50000, assignedToId: admin.id, approvedById: admin.id, handledById: admin.id, resolution: "Selisih biaya dikompensasi dan data pesanan dijelaskan ke pelanggan." },
-    { code: "CMP-20260708-0006", orderIndex: 5, category: "COLOR_FADED", priority: "CRITICAL", status: "RESOLVED", title: "Warna kain pudar", description: "Pelanggan melaporkan warna blouse berubah setelah proses cuci.", compensationAmount: 250000, assignedToId: admin.id, approvedById: owner.id, handledById: owner.id, resolution: "Kompensasi disetujui OWNER dan pelanggan menerima penyelesaian." },
-    { code: "CMP-20260708-0007", orderIndex: 6, category: "STAFF_SERVICE", priority: "MEDIUM", status: "REJECTED", title: "Keluhan komunikasi staf", description: "Pelanggan merasa informasi estimasi kurang jelas.", compensationAmount: 0, assignedToId: admin.id, handledById: admin.id, resolution: "Keluhan ditolak karena bukti komunikasi menunjukkan estimasi sudah dikirim." },
-    { code: "CMP-20260708-0008", orderIndex: 7, category: "OTHER", priority: "LOW", status: "CANCELLED", title: "Komplain dibatalkan pelanggan", description: "Pelanggan membatalkan komplain setelah dilakukan pengecekan ulang.", compensationAmount: 0, assignedToId: cashier.id },
-    { code: "CMP-20260708-0009", orderIndex: 8, category: "LOST_ITEM", priority: "HIGH", status: "INVESTIGATING", title: "Kaos kaki tidak kembali", description: "Pelanggan melaporkan satu pasang kaos kaki tidak ditemukan.", compensationAmount: 30000, assignedToId: operator.id },
-    { code: "CMP-20260708-0010", orderIndex: 9, category: "DAMAGED_ITEM", priority: "HIGH", status: "RESOLVED", title: "Resleting celana rusak", description: "Resleting celana rusak saat barang dikembalikan.", compensationAmount: 75000, assignedToId: admin.id, approvedById: admin.id, handledById: admin.id, resolution: "Biaya perbaikan diganti dan pelanggan menerima hasil." },
-    { code: "CMP-20260708-0011", orderIndex: 10, category: "PAYMENT_ISSUE", priority: "MEDIUM", status: "ASSIGNED", title: "Status pembayaran belum berubah", description: "Pembayaran pelanggan belum muncul sebagai lunas.", compensationAmount: 0, assignedToId: cashier.id },
-    { code: "CMP-20260708-0012", orderIndex: 11, category: "STAIN_REMAINS", priority: "LOW", status: "OPEN", title: "Pemeriksaan ulang noda", description: "Pelanggan meminta pemeriksaan ulang noda kecil pada seragam.", compensationAmount: 0 },
+    { code: "CMP-20260708-0001", orderIndex: 0, category: "LATE_COMPLETION", priority: "HIGH", status: "OPEN", title: "Order completion delayed", description: "Customer complained order was not ready on estimated completion time.", compensationAmount: 0 },
+    { code: "CMP-20260708-0002", orderIndex: 1, category: "DAMAGED_ITEM", priority: "CRITICAL", status: "ASSIGNED", title: "Suit button damaged", description: "Suit button damaged after dry cleaning process.", compensationAmount: 175, assignedToId: admin.id, approvedById: owner.id },
+    { code: "CMP-20260708-0003", orderIndex: 2, category: "STAIN_REMAINS", priority: "MEDIUM", status: "INVESTIGATING", title: "Stains still visible", description: "Stain on white shirt remains visible after washing.", compensationAmount: 25, assignedToId: operator.id },
+    { code: "CMP-20260708-0004", orderIndex: 3, category: "PAYMENT_ISSUE", priority: "LOW", status: "WAITING_CUSTOMER", title: "Double transfer verification", description: "Customer requested verification for double transfer.", compensationAmount: 0, assignedToId: cashier.id },
+    { code: "CMP-20260708-0005", orderIndex: 4, category: "WRONG_SERVICE", priority: "HIGH", status: "RESOLVED", title: "Incorrect service package", description: "Regular order was recorded as express.", compensationAmount: 50, assignedToId: admin.id, approvedById: admin.id, handledById: admin.id, resolution: "Price difference compensated and customer notified." },
+    { code: "CMP-20260708-0006", orderIndex: 5, category: "COLOR_FADED", priority: "CRITICAL", status: "RESOLVED", title: "Fabric color faded", description: "Customer reported blouse color changed after washing.", compensationAmount: 250, assignedToId: admin.id, approvedById: owner.id, handledById: owner.id, resolution: "Compensation approved by OWNER and resolved with customer." },
+    { code: "CMP-20260708-0007", orderIndex: 6, category: "STAFF_SERVICE", priority: "MEDIUM", status: "REJECTED", title: "Staff communication feedback", description: "Customer felt estimation timeline communication was unclear.", compensationAmount: 0, assignedToId: admin.id, handledById: admin.id, resolution: "Complaint rejected as communication proof showed estimate was sent." },
+    { code: "CMP-20260708-0008", orderIndex: 7, category: "OTHER", priority: "LOW", status: "CANCELLED", title: "Complaint cancelled by customer", description: "Customer cancelled complaint after double checking.", compensationAmount: 0, assignedToId: cashier.id },
+    { code: "CMP-20260708-0009", orderIndex: 8, category: "LOST_ITEM", priority: "HIGH", status: "INVESTIGATING", title: "Sock item missing", description: "Customer reported one pair of socks was missing.", compensationAmount: 30, assignedToId: operator.id },
+    { code: "CMP-20260708-0010", orderIndex: 9, category: "DAMAGED_ITEM", priority: "HIGH", status: "RESOLVED", title: "Pants zipper broken", description: "Pants zipper damaged when items were returned.", compensationAmount: 75, assignedToId: admin.id, approvedById: admin.id, handledById: admin.id, resolution: "Repair cost covered and customer accepted resolution." },
+    { code: "CMP-20260708-0011", orderIndex: 10, category: "PAYMENT_ISSUE", priority: "MEDIUM", status: "ASSIGNED", title: "Payment status not updated", description: "Customer payment still shows as unpaid.", compensationAmount: 0, assignedToId: cashier.id },
+    { code: "CMP-20260708-0012", orderIndex: 11, category: "STAIN_REMAINS", priority: "LOW", status: "OPEN", title: "Stain re-inspection request", description: "Customer requested re-inspection for minor stain on uniform.", compensationAmount: 0 },
   ];
 
   await prisma.notification.deleteMany({ where: { title: { startsWith: "Seed:" } } });
@@ -376,7 +375,7 @@ async function seedComplaintsAndNotifications() {
         previousStatus: null,
         newStatus: "OPEN",
         changedById: cashier.id,
-        notes: "Komplain seed dibuat.",
+        notes: "Seed complaint created.",
         metadata: JSON.stringify({ invoiceNumber: order.invoiceNumber }),
         createdAt,
       },
@@ -388,7 +387,7 @@ async function seedComplaintsAndNotifications() {
           previousStatus: "OPEN",
           newStatus: "ASSIGNED",
           changedById: admin.id,
-          notes: "Komplain seed ditugaskan.",
+          notes: "Seed complaint assigned.",
           metadata: JSON.stringify({ assignedToId: seed.assignedToId }),
           createdAt: addHours(createdAt, 1),
         },
@@ -401,13 +400,13 @@ async function seedComplaintsAndNotifications() {
           previousStatus: seed.assignedToId ? "ASSIGNED" : "OPEN",
           newStatus: "INVESTIGATING",
           changedById: seed.assignedToId ?? admin.id,
-          notes: "Investigasi komplain seed.",
+          notes: "Seed complaint investigation.",
           createdAt: addHours(createdAt, 2),
         },
       });
     }
     if (seed.status === "WAITING_CUSTOMER") {
-      await prisma.complaintHistory.create({ data: { complaintId: complaint.id, previousStatus: "INVESTIGATING", newStatus: "WAITING_CUSTOMER", changedById: admin.id, notes: "Menunggu konfirmasi pelanggan.", createdAt: addHours(createdAt, 3) } });
+      await prisma.complaintHistory.create({ data: { complaintId: complaint.id, previousStatus: "INVESTIGATING", newStatus: "WAITING_CUSTOMER", changedById: admin.id, notes: "Awaiting customer confirmation.", createdAt: addHours(createdAt, 3) } });
     }
     if (seed.status === "RESOLVED") {
       await prisma.complaintHistory.create({ data: { complaintId: complaint.id, previousStatus: "INVESTIGATING", newStatus: "RESOLVED", changedById: seed.handledById ?? admin.id, notes: seed.resolution, createdAt: terminalAt ?? addHours(createdAt, 8) } });
@@ -416,7 +415,7 @@ async function seedComplaintsAndNotifications() {
       await prisma.complaintHistory.create({ data: { complaintId: complaint.id, previousStatus: "INVESTIGATING", newStatus: "REJECTED", changedById: seed.handledById ?? admin.id, notes: seed.resolution, createdAt: terminalAt ?? addHours(createdAt, 8) } });
     }
     if (seed.status === "CANCELLED") {
-      await prisma.complaintHistory.create({ data: { complaintId: complaint.id, previousStatus: "ASSIGNED", newStatus: "CANCELLED", changedById: admin.id, notes: "Komplain dibatalkan pelanggan.", createdAt: terminalAt ?? addHours(createdAt, 8) } });
+      await prisma.complaintHistory.create({ data: { complaintId: complaint.id, previousStatus: "ASSIGNED", newStatus: "CANCELLED", changedById: admin.id, notes: "Complaint cancelled by customer.", createdAt: terminalAt ?? addHours(createdAt, 8) } });
     }
 
     const targets = seed.priority === "CRITICAL" ? [owner.id, admin.id] : [admin.id, seed.assignedToId ?? cashier.id];
@@ -426,7 +425,7 @@ async function seedComplaintsAndNotifications() {
           userId,
           type: seed.status === "RESOLVED" ? "COMPLAINT_RESOLVED" : seed.priority === "HIGH" || seed.priority === "CRITICAL" ? "COMPLAINT_HIGH_PRIORITY" : "COMPLAINT_CREATED",
           title: `Seed: ${seed.title}`,
-          message: `${seed.code} terkait ${order.invoiceNumber}.`,
+          message: `${seed.code} regarding ${order.invoiceNumber}.`,
           referenceType: "COMPLAINT",
           referenceId: complaint.id,
           isRead: index % 3 === 0,
@@ -446,12 +445,11 @@ async function main() {
   await seedOrders();
   await seedComplaintsAndNotifications();
 
-  console.log("Seed selesai.");
-  console.log("Akun login:");
-  console.log(`OWNER    owner@laundry.local    ${password}`);
-  console.log(`ADMIN    admin@laundry.local    ${password}`);
-  console.log(`CASHIER  cashier@laundry.local  ${password}`);
-  console.log(`OPERATOR operator@laundry.local ${password}`);
+  console.log("Seeding complete.");
+  console.log("Login accounts:");
+  for (const user of demoConfig.users) {
+    console.log(`${user.role.padEnd(8)} ${user.email.padEnd(30)} ${demoConfig.loginPassword}`);
+  }
 }
 
 main()

@@ -25,10 +25,12 @@ import { ComplaintPriorityBadge } from "@/components/complaints/ComplaintPriorit
 import { ComplaintStatusBadge } from "@/components/complaints/ComplaintStatusBadge";
 import { OperationalTimeline } from "@/components/timeline/OperationalTimeline";
 import { OrderStatusManager } from "@/domain/orders/OrderStatusManager";
-import { formatDateTime, formatRupiah, formatWeightKg } from "@/lib/formatters";
+import { formatCurrency, formatDateTime, formatWeightKg } from "@/lib/formatters";
+import { getDictionary, type Locale } from "@/lib/i18n";
 import { orderAttachmentCategoryLabel, orderStatusLabel, serviceUnitLabel } from "@/lib/labels";
 import { hasPermission, PERMISSIONS, requirePermission } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
+import { BusinessProfileService } from "@/services/BusinessProfileService";
 import { OperationalTimelineService } from "@/services/OperationalTimelineService";
 
 export default async function OrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
@@ -49,6 +51,12 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   });
   if (!order) notFound();
 
+  const profile = await new BusinessProfileService().getProfile();
+  const locale = (profile?.locale as Locale) || "id";
+  const currency = (profile?.currency as "IDR" | "USD") || "IDR";
+  const dict = getDictionary(locale);
+  const isEn = locale === "en";
+
   const canEdit = hasPermission(user, PERMISSIONS.UPDATE_ORDERS) && ["DRAFT", "RECEIVED"].includes(order.status);
   const canStatus = hasPermission(user, PERMISSIONS.UPDATE_ORDER_STATUS);
   const canAttach = hasPermission(user, PERMISSIONS.UPLOAD_ORDER_ATTACHMENTS) && !["COMPLETED", "CANCELLED"].includes(order.status);
@@ -62,115 +70,226 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
 
   return (
     <div className="grid gap-6">
-      <PageHeader title={order.invoiceNumber} description={order.customer.name} actions={<><ButtonLink href="/orders" variant="secondary">Kembali</ButtonLink>{canEdit ? <ButtonLink href={`/orders/${order.id}/edit`}>Ubah</ButtonLink> : null}{canCreateComplaint ? <ButtonLink href={`/complaints/create?orderId=${order.id}`} variant="secondary">Buat Komplain</ButtonLink> : null}<ButtonLink href={`/orders/${order.id}/invoice`} variant="secondary">Invoice</ButtonLink></>} />
+      <PageHeader
+        title={order.invoiceNumber}
+        description={order.customer.name}
+        actions={
+          <>
+            <ButtonLink href="/orders" variant="secondary">
+              {dict.common.back}
+            </ButtonLink>
+            {canEdit ? <ButtonLink href={`/orders/${order.id}/edit`}>{dict.common.edit}</ButtonLink> : null}
+            {canCreateComplaint ? (
+              <ButtonLink href={`/complaints/create?orderId=${order.id}`} variant="secondary">
+                {dict.complaints.createComplaint}
+              </ButtonLink>
+            ) : null}
+            <ButtonLink href={`/orders/${order.id}/invoice`} variant="secondary">
+              Invoice
+            </ButtonLink>
+          </>
+        }
+      />
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
         <div className="grid gap-6">
-          <Card><CardHeader title="Detail Pesanan" /><CardContent>
-            <DetailGrid items={[
-              { label: "Status Proses", value: <OrderStatusBadge status={order.status} /> },
-              { label: "Status Pembayaran", value: <PaymentStatusBadge status={order.paymentStatus} /> },
-              { label: "Pelanggan", value: `${order.customer.customerCode} - ${order.customer.name}` },
-              { label: "Telepon", value: order.customer.phone },
-              { label: "Diterima", value: formatDateTime(order.receivedAt) },
-              { label: "Estimasi Selesai", value: formatDateTime(order.estimatedCompletionAt) },
-              { label: "Selesai", value: formatDateTime(order.completedAt) },
-              { label: "Dibatalkan", value: formatDateTime(order.cancelledAt) },
-              { label: "Dibuat Oleh", value: order.createdBy.name },
-              { label: "Diubah Oleh", value: order.updatedBy?.name },
-              { label: "Catatan", value: order.notes },
-            ]} />
-          </CardContent></Card>
+          <Card>
+            <CardHeader title={isEn ? "Order Details" : "Detail Pesanan"} />
+            <CardContent>
+              <DetailGrid
+                items={[
+                  { label: isEn ? "Process Status" : "Status Proses", value: <OrderStatusBadge status={order.status} locale={locale} /> },
+                  { label: isEn ? "Payment Status" : "Status Pembayaran", value: <PaymentStatusBadge status={order.paymentStatus} locale={locale} /> },
+                  { label: isEn ? "Customer" : "Pelanggan", value: `${order.customer.customerCode} - ${order.customer.name}` },
+                  { label: isEn ? "Phone" : "Telepon", value: order.customer.phone },
+                  { label: dict.orders.receivedAt, value: formatDateTime(order.receivedAt, locale) },
+                  { label: dict.orders.estimatedCompletion, value: formatDateTime(order.estimatedCompletionAt, locale) },
+                  { label: isEn ? "Completed At" : "Selesai", value: formatDateTime(order.completedAt, locale) },
+                  { label: isEn ? "Cancelled At" : "Dibatalkan", value: formatDateTime(order.cancelledAt, locale) },
+                  { label: isEn ? "Created By" : "Dibuat Oleh", value: order.createdBy.name },
+                  { label: isEn ? "Updated By" : "Diubah Oleh", value: order.updatedBy?.name },
+                  { label: isEn ? "Notes" : "Catatan", value: order.notes },
+                ]}
+              />
+            </CardContent>
+          </Card>
 
-          <Card><CardHeader title="Item Layanan" /><CardContent>
-            <Table>
-              <thead><tr><Th>Layanan</Th><Th>Satuan</Th><Th>Jumlah/Berat</Th><Th>Harga</Th><Th>Subtotal</Th></tr></thead>
-              <tbody className="divide-y divide-slate-100">
-                {order.items.map((item) => (
-                  <tr key={item.id}>
-                    <Td>{item.service.name}<div className="text-xs text-slate-500">{item.description || item.notes || "-"}</div></Td>
-                    <Td>{serviceUnitLabel(item.service.unit)}</Td>
-                    <Td>{item.service.unit === "KILOGRAM" ? formatWeightKg(item.weightKg) : item.quantity}</Td>
-                    <Td>{formatRupiah(item.unitPrice)}</Td>
-                    <Td>{formatRupiah(item.subtotal)}</Td>
-                  </tr>
-                ))}
-              </tbody>
-            </Table>
-          </CardContent></Card>
-
-          <Card><CardHeader title="Riwayat Status" /><CardContent><OrderTimeline histories={order.statusHistory} /></CardContent></Card>
-
-          <Card><CardHeader title="Komplain Terkait" /><CardContent>
-            {order.complaints.length ? (
+          <Card>
+            <CardHeader title={isEn ? "Service Items" : "Item Layanan"} />
+            <CardContent>
               <Table>
-                <thead><tr><Th>Kode</Th><Th>Judul</Th><Th>Prioritas</Th><Th>Status</Th><Th>Petugas</Th><Th>Aksi</Th></tr></thead>
+                <thead>
+                  <tr>
+                    <Th>{dict.orders.service}</Th>
+                    <Th>{isEn ? "Unit" : "Satuan"}</Th>
+                    <Th>{dict.orders.quantityWeight}</Th>
+                    <Th>{dict.services.price}</Th>
+                    <Th>{dict.orders.subtotal}</Th>
+                  </tr>
+                </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {order.complaints.map((complaint) => (
-                    <tr key={complaint.id}>
-                      <Td><Link className="font-medium text-blue-700" href={`/complaints/${complaint.id}`}>{complaint.complaintCode}</Link></Td>
-                      <Td>{complaint.title}</Td>
-                      <Td><ComplaintPriorityBadge priority={complaint.priority} /></Td>
-                      <Td><ComplaintStatusBadge status={complaint.status} /></Td>
-                      <Td>{complaint.assignedTo?.name ?? "-"}</Td>
-                      <Td><ButtonLink href={`/complaints/${complaint.id}`} variant="secondary">Detail</ButtonLink></Td>
+                  {order.items.map((item) => (
+                    <tr key={item.id}>
+                      <Td>
+                        {item.service.name}
+                        <div className="text-xs text-slate-500">{item.description || item.notes || "-"}</div>
+                      </Td>
+                      <Td>{serviceUnitLabel(item.service.unit, locale)}</Td>
+                      <Td>{item.service.unit === "KILOGRAM" ? formatWeightKg(item.weightKg) : item.quantity}</Td>
+                      <Td>{formatCurrency(item.unitPrice, currency, locale)}</Td>
+                      <Td>{formatCurrency(item.subtotal, currency, locale)}</Td>
                     </tr>
                   ))}
                 </tbody>
               </Table>
-            ) : <p className="text-sm text-slate-500">Belum ada komplain untuk pesanan ini.</p>}
-          </CardContent></Card>
+            </CardContent>
+          </Card>
 
-          {hasPermission(user, PERMISSIONS.VIEW_OPERATIONAL_ACTIVITY) ? <Card><CardHeader title="Timeline Operasional" /><CardContent><OperationalTimeline entries={operationalTimeline} /></CardContent></Card> : null}
+          <Card>
+            <CardHeader title={isEn ? "Status History" : "Riwayat Status"} />
+            <CardContent>
+              <OrderTimeline histories={order.statusHistory} locale={locale} />
+            </CardContent>
+          </Card>
 
-          <Card><CardHeader title="Lampiran" /><CardContent className="grid gap-4">
-            {canAttach ? (
-              <form action={uploadOrderAttachmentAction.bind(null, order.id)} className="grid gap-3 rounded-md border border-slate-200 bg-slate-50 p-4">
-                <div className="grid gap-3 md:grid-cols-3">
-                  <Field label="Kategori"><Select name="category" defaultValue="RECEIVED_CONDITION">{["RECEIVED_CONDITION", "DAMAGE", "BEFORE_PROCESS", "AFTER_PROCESS", "PAYMENT_PROOF", "OTHER"].map((item) => <option key={item} value={item}>{orderAttachmentCategoryLabel(item as never)}</option>)}</Select></Field>
-                  <Field label="File"><Input name="file" type="file" accept="image/jpeg,image/png,image/webp" required /></Field>
-                  <Field label="Deskripsi"><Input name="description" /></Field>
-                </div>
-                <div className="flex justify-end"><SubmitButton>Unggah Lampiran</SubmitButton></div>
-              </form>
-            ) : null}
-            <div className="grid gap-3 md:grid-cols-3">
-              {order.attachments.map((attachment) => (
-                <div key={attachment.id} className="rounded-md border border-slate-200 bg-white p-3">
-                  <Link href={attachment.fileAsset.path} target="_blank">
-                    <Image src={attachment.fileAsset.path} alt={attachment.description || orderAttachmentCategoryLabel(attachment.category)} width={240} height={160} className="h-32 w-full rounded object-cover" />
-                  </Link>
-                  <p className="mt-2 text-sm font-semibold text-slate-900">{orderAttachmentCategoryLabel(attachment.category)}</p>
-                  <p className="text-xs text-slate-500">{attachment.description || attachment.uploadedBy.name}</p>
-                  {canAttach ? <ConfirmAction action={deleteOrderAttachmentAction.bind(null, attachment.id, order.id)} label="Hapus" variant="danger" confirmMessage="Hapus lampiran ini?" /> : null}
-                </div>
-              ))}
-            </div>
-          </CardContent></Card>
+          <Card>
+            <CardHeader title={isEn ? "Related Complaints" : "Komplain Terkait"} />
+            <CardContent>
+              {order.complaints.length ? (
+                <Table>
+                  <thead>
+                    <tr>
+                      <Th>{dict.complaints.code}</Th>
+                      <Th>{isEn ? "Title" : "Judul"}</Th>
+                      <Th>{dict.complaints.priority}</Th>
+                      <Th>{dict.common.status}</Th>
+                      <Th>{isEn ? "Staff" : "Petugas"}</Th>
+                      <Th>{dict.common.actions}</Th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {order.complaints.map((complaint) => (
+                      <tr key={complaint.id}>
+                        <Td>
+                          <Link className="font-medium text-blue-700" href={`/complaints/${complaint.id}`}>
+                            {complaint.complaintCode}
+                          </Link>
+                        </Td>
+                        <Td>{complaint.title}</Td>
+                        <Td>
+                          <ComplaintPriorityBadge priority={complaint.priority} locale={locale} />
+                        </Td>
+                        <Td>
+                          <ComplaintStatusBadge status={complaint.status} locale={locale} />
+                        </Td>
+                        <Td>{complaint.assignedTo?.name ?? "-"}</Td>
+                        <Td>
+                          <ButtonLink href={`/complaints/${complaint.id}`} variant="secondary">
+                            {isEn ? "Details" : "Detail"}
+                          </ButtonLink>
+                        </Td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </Table>
+              ) : (
+                <p className="text-sm text-slate-500">{isEn ? "No complaints for this order yet." : "Belum ada komplain untuk pesanan ini."}</p>
+              )}
+            </CardContent>
+          </Card>
+
+          {hasPermission(user, PERMISSIONS.VIEW_OPERATIONAL_ACTIVITY) ? (
+            <Card>
+              <CardHeader title={isEn ? "Operational Timeline" : "Timeline Operasional"} />
+              <CardContent>
+                <OperationalTimeline entries={operationalTimeline} locale={locale} />
+              </CardContent>
+            </Card>
+          ) : null}
+
+          <Card>
+            <CardHeader title={isEn ? "Attachments" : "Lampiran"} />
+            <CardContent className="grid gap-4">
+              {canAttach ? (
+                <form action={uploadOrderAttachmentAction.bind(null, order.id)} className="grid gap-3 rounded-md border border-slate-200 bg-slate-50 p-4">
+                  <div className="grid gap-3 md:grid-cols-3">
+                    <Field label={dict.complaints.category}>
+                      <Select name="category" defaultValue="RECEIVED_CONDITION">
+                        {["RECEIVED_CONDITION", "DAMAGE", "BEFORE_PROCESS", "AFTER_PROCESS", "PAYMENT_PROOF", "OTHER"].map((item) => (
+                          <option key={item} value={item}>
+                            {orderAttachmentCategoryLabel(item as never, locale)}
+                          </option>
+                        ))}
+                      </Select>
+                    </Field>
+                    <Field label="File"><Input name="file" type="file" accept="image/jpeg,image/png,image/webp" required /></Field>
+                    <Field label={isEn ? "Description" : "Deskripsi"}><Input name="description" /></Field>
+                  </div>
+                  <div className="flex justify-end">
+                    <SubmitButton>{isEn ? "Upload Attachment" : "Unggah Lampiran"}</SubmitButton>
+                  </div>
+                </form>
+              ) : null}
+              <div className="grid gap-3 md:grid-cols-3">
+                {order.attachments.map((attachment) => (
+                  <div key={attachment.id} className="rounded-md border border-slate-200 bg-white p-3">
+                    <Link href={attachment.fileAsset.path} target="_blank">
+                      <Image src={attachment.fileAsset.path} alt={attachment.description || orderAttachmentCategoryLabel(attachment.category, locale)} width={240} height={160} className="h-32 w-full rounded object-cover" />
+                    </Link>
+                    <p className="mt-2 text-sm font-semibold text-slate-900">{orderAttachmentCategoryLabel(attachment.category, locale)}</p>
+                    <p className="text-xs text-slate-500">{attachment.description || attachment.uploadedBy.name}</p>
+                    {canAttach ? <ConfirmAction action={deleteOrderAttachmentAction.bind(null, attachment.id, order.id)} label={dict.common.delete} variant="danger" confirmMessage={isEn ? "Delete this attachment?" : "Hapus lampiran ini?"} /> : null}
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </div>
 
         <aside className="grid content-start gap-6">
-          <Card><CardHeader title="Ringkasan Tagihan" /><CardContent><OrderSummary subtotal={order.subtotal} discountAmount={order.discountAmount} totalAmount={order.totalAmount} paidAmount={order.paidAmount} remainingAmount={order.remainingAmount} /></CardContent></Card>
+          <Card>
+            <CardHeader title={isEn ? "Invoice Summary" : "Ringkasan Tagihan"} />
+            <CardContent>
+              <OrderSummary subtotal={order.subtotal} discountAmount={order.discountAmount} totalAmount={order.totalAmount} paidAmount={order.paidAmount} remainingAmount={order.remainingAmount} locale={locale} currency={currency} />
+            </CardContent>
+          </Card>
           {canStatus && regularNextStatuses.length ? (
-            <Card><CardHeader title="Ubah Status" /><CardContent>
-              <form action={updateOrderStatusAction.bind(null, order.id)} className="grid gap-3">
-                <Field label="Status berikutnya"><Select name="nextStatus">{regularNextStatuses.map((status) => <option key={status} value={status}>{orderStatusLabel(status)}</option>)}</Select></Field>
-                <Field label="Catatan"><Textarea name="notes" /></Field>
-                <SubmitButton>Perbarui Status</SubmitButton>
-              </form>
-            </CardContent></Card>
+            <Card>
+              <CardHeader title={isEn ? "Change Status" : "Ubah Status"} />
+              <CardContent>
+                <form action={updateOrderStatusAction.bind(null, order.id)} className="grid gap-3">
+                  <Field label={isEn ? "Next status" : "Status berikutnya"}>
+                    <Select name="nextStatus">
+                      {regularNextStatuses.map((status) => (
+                        <option key={status} value={status}>
+                          {orderStatusLabel(status, locale)}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+                  <Field label={isEn ? "Notes" : "Catatan"}><Textarea name="notes" /></Field>
+                  <SubmitButton>{isEn ? "Update Status" : "Perbarui Status"}</SubmitButton>
+                </form>
+              </CardContent>
+            </Card>
           ) : null}
           {canOverride && allowedNextStatuses.includes("COMPLETED") ? (
-            <Card><CardHeader title="Override Selesaikan" description="Khusus pesanan belum lunas dan wajib memakai alasan audit." /><CardContent>
-              <form action={completeOrderWithOverrideAction.bind(null, order.id)} className="grid gap-3">
-                <Field label="Alasan override"><Textarea name="overrideReason" required /></Field>
-                <SubmitButton>Selesaikan dengan Override</SubmitButton>
-              </form>
-            </CardContent></Card>
+            <Card>
+              <CardHeader title={isEn ? "Override Complete" : "Override Selesaikan"} description={isEn ? "For unpaid orders only with mandatory audit reason." : "Khusus pesanan belum lunas dan wajib memakai alasan audit."} />
+              <CardContent>
+                <form action={completeOrderWithOverrideAction.bind(null, order.id)} className="grid gap-3">
+                  <Field label={isEn ? "Override reason" : "Alasan override"}><Textarea name="overrideReason" required /></Field>
+                  <SubmitButton>{isEn ? "Complete with Override" : "Selesaikan dengan Override"}</SubmitButton>
+                </form>
+              </CardContent>
+            </Card>
           ) : null}
-          <Card><CardHeader title="Pembayaran" /><CardContent className="grid gap-4">
-            {canManagePayments ? <PaymentForm action={recordPaymentAction.bind(null, order.id)} remainingAmount={order.remainingAmount} /> : null}
-            <PaymentTable payments={order.payments} orderId={order.id} canVerify={canVerifyPayments} canManage={canManagePayments} />
-          </CardContent></Card>
+          <Card>
+            <CardHeader title={isEn ? "Payments" : "Pembayaran"} />
+            <CardContent className="grid gap-4">
+              {canManagePayments ? <PaymentForm action={recordPaymentAction.bind(null, order.id)} remainingAmount={order.remainingAmount} locale={locale} currency={currency} /> : null}
+              <PaymentTable payments={order.payments} orderId={order.id} canVerify={canVerifyPayments} canManage={canManagePayments} locale={locale} currency={currency} />
+            </CardContent>
+          </Card>
         </aside>
       </div>
     </div>

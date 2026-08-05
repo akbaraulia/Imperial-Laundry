@@ -1,0 +1,31 @@
+LAUNDRYFLOW SINGLE END PRODUCT SOURCE LICENSE
+Version 1.0 - Effective 2 August 2026
+
+1. PARTIES AND DEFINITIONS
+"Seller" means the LaundryFlow seller identified on the purchase receipt.
+"Purchaser" means the individual or legal entity that purchased this license.
+"Software" means the LaundryFlow source code, documentation, and included assets.
+"End Product" means one customized implementation of the Software for one business, organization, or client.
+
+2. LICENSE GRANT
+Subject to payment and compliance with this license, the Seller grants the Purchaser an ongoing, non-exclusive, worldwide license to:
+- use the Software to create one End Product;
+- modify the Software for that End Product;
+- run development, testing, staging, backup, and production copies that all relate to the same End Product; and
+- create the End Product for the Purchaser or for one client.
+
+One license is required for each separate End Product, business, organization, or client implementation.
+
+3. CLIENT IMPLEMENTATION
+The Purchaser may charge one client for installation, configuration, customization, deployment, training, or other professional services related to the single End Product.
+
+4. PERMITTED MODIFICATION
+The Purchaser may change branding, content, workflows, database structures, integrations, and source code for the licensed End Product.
+
+5. PROHIBITED USE
+The Purchaser must not redistribute, publish, sublicense, share, or resell the Software as source code, starter kit, template, boilerplate, or competing product.
+
+6. NO WARRANTY & LIMITATION OF LIABILITY
+The Software is provided "as is" without warranties of merchantability or fitness for a particular purpose.
+
+See LICENSE.txt for full terms.

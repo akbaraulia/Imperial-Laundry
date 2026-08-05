@@ -1,0 +1,113 @@
+LAUNDRYFLOW SINGLE END PRODUCT SOURCE LICENSE
+Version 1.0 - Effective 2 August 2026
+
+IMPORTANT: This license is a practical commercial license template. The Seller
+should obtain independent legal review before publishing it in a marketplace.
+Marketplace license terms override this file where the marketplace requires it.
+
+1. PARTIES AND DEFINITIONS
+
+"Seller" means the LaundryFlow seller identified on the purchase receipt.
+"Purchaser" means the individual or legal entity that purchased this license.
+"Software" means the LaundryFlow source code, documentation, and included assets.
+"End Product" means one customized implementation of the Software for one
+business, organization, or client.
+
+2. LICENSE GRANT
+
+Subject to payment and compliance with this license, the Seller grants the
+Purchaser an ongoing, non-exclusive, worldwide license to:
+
+- use the Software to create one End Product;
+- modify the Software for that End Product;
+- run development, testing, staging, backup, and production copies that all
+  relate to the same End Product; and
+- create the End Product for the Purchaser or for one client.
+
+One license is required for each separate End Product, business, organization,
+or client implementation.
+
+3. CLIENT IMPLEMENTATION
+
+The Purchaser may charge one client for installation, configuration,
+customization, deployment, training, or other professional services related to
+the single End Product. The Purchaser may transfer the completed End Product and
+the applicable source files to that one client. After transfer, the client is
+bound by this license and the Purchaser must not reuse the Software for another
+client without buying another license.
+
+4. PERMITTED MODIFICATION
+
+The Purchaser may change branding, content, workflows, database structures,
+integrations, and source code for the licensed End Product. Modification does
+not remove the restrictions in this license.
+
+5. PROHIBITED USE
+
+The Purchaser must not:
+
+- redistribute, publish, sublicense, share, or resell the Software as source
+  code, a starter kit, template, boilerplate, downloadable item, or competing
+  product;
+- sell or distribute the Software as-is or with only superficial modifications;
+- make the Software available in a public repository or to people who are not
+  working on the licensed End Product;
+- use one license for multiple End Products, businesses, organizations, domains
+  representing separate products, or clients;
+- remove third-party license notices or misrepresent ownership of the Software;
+- use the Software for unlawful purposes; or
+- use this standard license for a hosted product whose end users pay specifically
+  to access the Software's functionality without written permission or an
+  applicable extended license from the Seller.
+
+6. SERVICES ARE NOT INCLUDED
+
+The source-code license is separate from installation, configuration,
+customization, deployment, data migration, hosting, training, integration, and
+custom development services. Any such service requires a separate written scope
+and fee unless the purchase receipt explicitly states otherwise.
+
+7. SUPPORT AND UPDATES
+
+This license does not include unlimited or lifetime support. Support, if
+included with the purchase, is limited by SUPPORT-POLICY.md and the purchase
+receipt. Future updates are provided only when and for as long as the Seller
+chooses or the sales channel requires.
+
+8. THIRD-PARTY COMPONENTS
+
+Third-party packages and assets remain governed by their own licenses. This
+license applies only to the original LaundryFlow material and does not replace
+the licenses of Next.js, React, Prisma, Tailwind CSS, or other dependencies.
+
+9. OWNERSHIP
+
+The Seller retains ownership of the Software. The Purchaser receives a license,
+not ownership of the original source product or its intellectual property.
+
+10. NO WARRANTY
+
+To the maximum extent permitted by law, the Software is provided "as is" without
+warranties of merchantability, fitness for a particular purpose, uninterrupted
+operation, or compatibility with every server, provider, or third-party service.
+The Purchaser is responsible for backups, security configuration, legal
+compliance, and production validation of the End Product.
+
+11. LIMITATION OF LIABILITY
+
+To the maximum extent permitted by law, the Seller is not liable for indirect,
+incidental, special, consequential, or business-interruption damages. The
+Seller's total liability relating to the Software will not exceed the amount
+paid for the applicable license.
+
+12. TERMINATION
+
+This license terminates if the Purchaser breaches its terms and does not cure the
+breach after notice where a cure is possible. On termination, the Purchaser must
+stop using and distributing the Software and remove unauthorized copies.
+
+13. ENTIRE LICENSE
+
+The purchase receipt, this file, applicable marketplace terms, and referenced
+third-party licenses form the license agreement. A separate written agreement
+signed by the Seller may add or replace terms for a specific transaction.

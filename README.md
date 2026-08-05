@@ -1,157 +1,110 @@
-# Laundry Management System
+# LaundryFlow — Laundry Management System (v1.0.0)
 
-Laundry Management System adalah aplikasi monolitik Next.js untuk operasional internal bisnis laundry. Phase 1 berfokus pada fondasi sistem. Phase 2 menambahkan operasi inti laundry. Phase 3 melengkapi sistem dengan komplain, notifikasi internal, timeline operasional, laporan, CSV export, business-rule hardening, dan dokumentasi final.
+> **Commercial Source Code Product**  
+> **Launch Price:** USD 39  
+> **Target Audience:** Developers, Agencies, Students, and Small Laundry Businesses  
 
-## Fitur Phase 1
+LaundryFlow is a polished, bilingual, white-label laundry management system built with Next.js 16, TypeScript, TailwindCSS v4, Prisma, and SQLite. It provides a complete core operational workflow for managing customer profiles, services, multi-item kilogram and piece orders, status transitions, payments, printable invoices, customer complaints, business analytics reports, notifications, and activity audit logs.
 
-- Login/logout dengan cookie HTTP-only dan session database.
-- Role OWNER, ADMIN, CASHIER, OPERATOR dengan izin terpusat.
-- Dashboard dengan data asli dari Prisma.
-- Manajemen profil bisnis dan upload logo, QR pembayaran, serta stempel.
-- Manajemen pelanggan dengan search, filter, pagination, detail, edit, aktivasi.
-- Manajemen layanan laundry dengan search, filter, pagination, detail, edit, aktivasi.
-- Manajemen pengguna dengan proteksi OWNER terakhir.
-- Audit log read-only untuk aktivitas penting.
-- Manajemen pesanan laundry multi-item.
-- Kalkulasi harga kilo/satuan dan diskon server-side.
-- Workflow status pesanan dan riwayat status.
-- Pembayaran tunai, transfer, e-wallet, verifikasi, dan penolakan.
-- Invoice print-friendly.
-- Seed data akun, pelanggan, layanan, profil bisnis, pesanan, dan pembayaran.
+---
 
-## Teknologi
+## 📸 Key Features
 
-- Next.js App Router 16
-- TypeScript
-- React Server Components
-- Server Actions
-- Prisma ORM 7
-- SQLite
-- Tailwind CSS 4
-- bcryptjs, zod, lucide-react
-- Local filesystem upload di `public/uploads`
+- 🧼 **Core Laundry Workflow:** Multi-item orders, kilogram and piece calculation, automatic invoice numbering, sequential tracking, and lifecycle status transitions (`RECEIVED` → `WASHING` → `DRYING` → `IRONING` → `READY` → `COMPLETED`).
+- 🎨 **Runtime White-Label System:** Custom business name, short brand initials, logo, tagline, address, phone, receipt footer, and color palette presets (LaundryFlow Blue, Clean Aqua, Fresh Green, Royal Purple, Warm Orange, Neutral Slate) with live WCAG contrast checking.
+- 🌐 **Bilingual Support (ID & EN):** Centralized translation structure for Indonesian (`id`) and English (`en`).
+- 💱 **Regional Settings:** Support for IDR and USD currency formatting, date/time formats, and timezones.
+- 👥 **Role-Based Access Control (RBAC):** 4 predefined roles (`OWNER`, `ADMIN`, `CASHIER`, `OPERATOR`) with strict permission boundaries.
+- 🧾 **Invoices & Receipts:** Printable HTML invoices featuring business branding, customer details, item breakdown, payment status, QR code, and business stamp.
+- ⚠️ **Complaint Management:** Track lost/damaged items or late completion complaints with priority badges, compensation approvals, and audit trails.
+- 📊 **Business Analytics:** Revenue reports, service performance, customer insights, order distribution, and safe CSV export for Excel.
+- 🔒 **Security & Audit Logs:** Passwords hashed with bcrypt, token-based sessions, role restrictions, and audit logs for all critical system actions.
 
-Aplikasi menggunakan SQLite dan tidak membutuhkan XAMPP atau MySQL.
+---
 
-## Instalasi
+## 🛠️ Technology Stack
 
+- **Framework:** Next.js 16 (App Router, Server Actions)
+- **Language:** TypeScript 5
+- **Styling:** TailwindCSS v4 + Vanilla CSS Design Tokens
+- **Database & ORM:** SQLite + Prisma ORM v7.9
+- **Icons:** Lucide React
+- **Validation:** Zod v4
+- **Testing:** Node.js Native Test Runner (`node:test`) + `tsx`
+
+---
+
+## 🚀 Quick Start
+
+### 1. Requirements
+- Node.js >= 20.x
+- npm >= 10.x
+
+### 2. Installation & Setup
 ```bash
+# Clone or extract the repository
+cd laundry-app
+
+# Install dependencies using lockfile
 npm install
-```
 
-## Environment
-
-Buat `.env` dari contoh berikut:
-
-```bash
-cp .env.example .env
-```
-
-Isi minimal:
-
-```env
-DATABASE_URL="file:./dev.db"
-SESSION_COOKIE_NAME="laundry_session"
-SESSION_DURATION_HOURS="24"
-UPLOAD_MAX_SIZE_MB="5"
-```
-
-## Database
-
-```bash
-npx prisma generate
+# Run database migrations
 npx prisma migrate dev
+
+# Seed demonstration data
 npm run db:seed
-```
 
-Seed login:
-
-| Role | Email | Password |
-| --- | --- | --- |
-| OWNER | owner@laundry.local | Laundry123! |
-| ADMIN | admin@laundry.local | Laundry123! |
-| CASHIER | cashier@laundry.local | Laundry123! |
-| OPERATOR | operator@laundry.local | Laundry123! |
-
-## Development
-
-```bash
+# Start development server
 npm run dev
 ```
 
-Buka `http://localhost:3000`.
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-Route utama:
+---
 
-- `/` untuk landing page publik Imperial Laundry.
-- `/login` untuk masuk ke sistem internal.
-- `/dashboard` untuk dashboard operasional setelah login.
+## 🔑 Demo Credentials
 
-Landing page mengambil data `BusinessProfile` untuk nama bisnis, tagline, alamat, kontak, dan logo. Layanan yang tampil di landing page berasal dari `LaundryService` yang berstatus aktif, maksimal 6 layanan.
+| Role | Email | Password |
+|---|---|---|
+| **OWNER** | `owner@laundryflow.local` | `LaundryFlow123!` |
+| **ADMIN** | `admin@laundryflow.local` | `LaundryFlow123!` |
+| **CASHIER** | `cashier@laundryflow.local` | `LaundryFlow123!` |
+| **OPERATOR** | `operator@laundryflow.local` | `LaundryFlow123!` |
 
-## Prisma Studio
+---
 
-```bash
-npm run db:studio
-```
+## 📚 Documentation Index
 
-## Production Build
+Detailed documentation is available in the `docs/` folder:
 
-```bash
-npm run typecheck
-npm run lint
-npm run test
-npm run build
-```
+- 📖 [Installation Guide](docs/INSTALLATION.md)
+- ⚡ [Quick Start Guide](docs/QUICK-START.md)
+- ⚙️ [System Configuration](docs/CONFIGURATION.md)
+- 🎨 [White-Label Customization Guide](docs/WHITE-LABEL.md)
+- 🌐 [Localization & i18n Guide](docs/LOCALIZATION.md)
+- 🚀 [Deployment Guide](docs/DEPLOYMENT.md)
+- 🐳 [Docker Guide](docs/DOCKER.md)
+- 👥 [User Roles & Permission Matrix](docs/USER-ROLES.md)
+- 🔄 [Order Workflow & Lifecycle](docs/ORDER-WORKFLOW.md)
+- 🛠️ [Troubleshooting Guide](docs/TROUBLESHOOTING.md)
+- 🧪 [Fresh Install Verification Report](docs/FRESH-INSTALL-REPORT.md)
+- 🛡️ [Security Decisions & Review](docs/SECURITY-DECISIONS.md)
 
-## Struktur Folder
+---
 
-```text
-prisma/                 schema dan seed
-public/uploads/         penyimpanan file lokal development
-docs/                   dokumentasi Phase 1, Phase 2, Phase 3, final system, dan landing page
-src/app/                App Router pages, Route Handlers, dan Server Actions
-src/components/         layout dan UI reusable
-src/domain/             domain pricing, orders, payments, complaints, reports, timeline, storage
-src/infrastructure/     implementasi storage lokal
-src/lib/                auth, validation, formatter, prisma, constants
-src/services/           service classes business logic
-tests/                  test logic murni
-```
+## ⚠️ Known Limitations & Disclosures
 
-## Dokumentasi Final
+To ensure transparency for buyers, please note the following technical boundaries of this source code package:
 
-- `docs/PHASE-3.md`
-- `docs/FINAL-SYSTEM-DOCUMENTATION.md`
-- `docs/USER-GUIDE.md`
-- `docs/TESTING.md`
-- `docs/ERD.md`
-- `docs/DEMO-SCENARIO.md`
-- `docs/BUSINESS-RULES.md`
-- `docs/PERMISSION-MATRIX.md`
+- **No Multi-Tenancy / SaaS Engine:** LaundryFlow is designed as a single-tenant commercial application per installation.
+- **No Native Mobile App:** Built as a responsive web application (works on desktop, tablet, and mobile browsers).
+- **No Direct Payment Gateway Integration:** Payments are recorded manually or verified via bank transfer / QR proofs within the application.
+- **No Native WhatsApp / SMS Gateway:** WhatsApp links open standard `wa.me` phone URLs directly.
+- **No Automatic Cloud Backup:** Database backups require standard server/SQLite file snapshot backups.
 
-## Final Verification
+---
 
-```bash
-npm install
-npx prisma format
-npx prisma validate
-npx prisma generate
-npx prisma migrate dev --name phase_3_management_intelligence
-npm run db:seed
-npm run test
-npm run typecheck
-npm run lint
-npm run build
-```
+## 📄 License & Support
 
-## Upload Storage
-
-File upload disimpan secara lokal di `public/uploads`. Metadata disimpan di tabel `FileAsset`. Nama file asli tidak dipercaya; sistem membuat nama acak kriptografis, membatasi MIME type ke JPG/PNG/WebP, menolak file kosong/oversized, dan mencegah path traversal.
-
-## Troubleshooting
-
-- Jika Prisma Client belum ada, jalankan `npx prisma generate`.
-- Jika database kosong, jalankan `npm run db:seed`.
-- Jika migrasi gagal karena database lama, cek file `prisma/dev.db` dan migrasi di `prisma/migrations`.
-- Jika upload gagal, pastikan folder `public/uploads` ada dan `.env` memuat `UPLOAD_MAX_SIZE_MB`.
+- **License:** Commercial Source Code License (See [LICENSE](LICENSE) for details).
+- **Support Policy:** Standard commercial documentation support included (See [SUPPORT.md](SUPPORT.md)).

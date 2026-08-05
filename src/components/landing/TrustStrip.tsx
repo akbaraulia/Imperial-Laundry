@@ -1,21 +1,28 @@
 import { ClipboardCheck, Clock3, CreditCard, Workflow, Shield, Zap } from "lucide-react";
 
-const items = [
-  { icon: ClipboardCheck, label: "Penanganan Terstandar" },
-  { icon: Clock3, label: "Estimasi Selesai Jelas" },
-  { icon: CreditCard, label: "Pembayaran Tercatat" },
-  { icon: Workflow, label: "Status Proses Transparan" },
-  { icon: Shield, label: "Keamanan Cucian Terjaga" },
-  { icon: Zap, label: "Layanan Express Tersedia" },
-  { icon: ClipboardCheck, label: "Penanganan Terstandar" },
-  { icon: Clock3, label: "Estimasi Selesai Jelas" },
-  { icon: CreditCard, label: "Pembayaran Tercatat" },
-  { icon: Workflow, label: "Status Proses Transparan" },
-  { icon: Shield, label: "Keamanan Cucian Terjaga" },
-  { icon: Zap, label: "Layanan Express Tersedia" },
-];
+export function TrustStrip({ locale = "id" }: { locale?: "id" | "en" }) {
+  const isEn = locale === "en";
 
-export function TrustStrip() {
+  const rawItems = isEn
+    ? [
+        { icon: ClipboardCheck, label: "Standardized Care" },
+        { icon: Clock3, label: "Clear Turnaround Time" },
+        { icon: CreditCard, label: "Recorded Payments" },
+        { icon: Workflow, label: "Transparent Progress" },
+        { icon: Shield, label: "Garment Protection" },
+        { icon: Zap, label: "Express Wash Available" },
+      ]
+    : [
+        { icon: ClipboardCheck, label: "Penanganan Terstandar" },
+        { icon: Clock3, label: "Estimasi Selesai Jelas" },
+        { icon: CreditCard, label: "Pembayaran Tercatat" },
+        { icon: Workflow, label: "Status Proses Transparan" },
+        { icon: Shield, label: "Keamanan Cucian Terjaga" },
+        { icon: Zap, label: "Layanan Express Tersedia" },
+      ];
+
+  const items = [...rawItems, ...rawItems];
+
   return (
     <section className="relative overflow-hidden border-y border-[#C4A052]/20 bg-[#0B1736] py-4">
       {/* Fade edges */}

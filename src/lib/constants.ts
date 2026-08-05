@@ -1,4 +1,6 @@
-export const APP_NAME = "Laundry Management System";
+import { brandConfig } from "@/config/brand";
+
+export const APP_NAME = brandConfig.productName;
 
 export const DEFAULT_PAGE_SIZE = 10;
 

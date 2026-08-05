@@ -222,6 +222,7 @@ model Session {
 model BusinessProfile {
   id            Int      @id @default(autoincrement())
   businessName  String
+  shortName     String?  @default("LF")
   tagline       String?
   address       String
   phone         String
@@ -232,6 +233,18 @@ model BusinessProfile {
   paymentQrPath String?
   stampPath     String?
   receiptFooter String?
+  primaryColor   String   @default("#1D4ED8")
+  secondaryColor String   @default("#0B1736")
+  accentColor    String   @default("#C4A052")
+  backgroundColor String  @default("#F8F6F0")
+  surfaceColor   String   @default("#FFFFFF")
+  textColor      String   @default("#0F172A")
+  themePreset    String   @default("LAUNDRYFLOW_BLUE")
+  locale         String   @default("id")
+  currency       String   @default("IDR")
+  timezone       String   @default("Asia/Jakarta")
+  dateFormat     String   @default("DD/MM/YYYY")
+  timeFormat     String   @default("24h")
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }

@@ -15,9 +15,9 @@ test("permission checks follow role access", () => {
 });
 
 test("password hashing and verification works", async () => {
-  const hash = await hashPassword("Laundry123!");
-  assert.notEqual(hash, "Laundry123!");
-  assert.equal(await verifyPassword("Laundry123!", hash), true);
+  const hash = await hashPassword("LaundryFlow123!");
+  assert.notEqual(hash, "LaundryFlow123!");
+  assert.equal(await verifyPassword("LaundryFlow123!", hash), true);
   assert.equal(await verifyPassword("Salah123!", hash), false);
 });
 

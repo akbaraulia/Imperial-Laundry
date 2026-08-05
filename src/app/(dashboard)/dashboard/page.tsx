@@ -15,7 +15,6 @@ import {
   Wallet,
   Zap,
 } from "lucide-react";
-import { PageHeader } from "@/components/layout/PageHeader";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
 import { Table, Td, Th } from "@/components/ui/Table";
 import { StatCard } from "@/components/dashboard/StatCard";
@@ -28,6 +27,7 @@ import { formatDate, formatDateTime, formatRupiah } from "@/lib/formatters";
 import { auditActionLabel, orderPaymentStatusLabel, orderStatusLabel } from "@/lib/labels";
 import { prisma } from "@/lib/prisma";
 import { BusinessProfileService } from "@/services/BusinessProfileService";
+import { getDictionary, type Locale } from "@/lib/i18n";
 
 const statusBarColors: Record<string, string> = {
   RECEIVED: "bg-blue-500",
@@ -45,16 +45,19 @@ const paymentBarColors: Record<string, string> = {
   UNPAID: "bg-red-500",
 };
 
-function getGreeting() {
+function getGreeting(dict: ReturnType<typeof getDictionary>) {
   const hour = new Date().getHours();
-  if (hour < 11) return "Selamat pagi";
-  if (hour < 15) return "Selamat siang";
-  if (hour < 18) return "Selamat sore";
-  return "Selamat malam";
+  if (hour < 11) return dict.dashboard.greetingMorning;
+  if (hour < 15) return dict.dashboard.greetingAfternoon;
+  if (hour < 18) return dict.dashboard.greetingEvening;
+  return dict.dashboard.greetingNight;
 }
 
 export default async function DashboardPage() {
   const user = await requirePermission(PERMISSIONS.VIEW_DASHBOARD);
+  const profileForLocale = await new BusinessProfileService().getProfile();
+  const locale = (profileForLocale?.locale as Locale) || "id";
+  const dict = getDictionary(locale);
   const todayStart = new Date();
   todayStart.setHours(0, 0, 0, 0);
   const monthStart = new Date(todayStart.getFullYear(), todayStart.getMonth(), 1);
@@ -66,7 +69,6 @@ export default async function DashboardPage() {
     totalServices,
     activeServices,
     totalUsers,
-    activeUsers,
     todayOrders,
     activeOrders,
     readyOrders,
@@ -96,7 +98,6 @@ export default async function DashboardPage() {
     prisma.laundryService.count(),
     prisma.laundryService.count({ where: { isActive: true } }),
     prisma.user.count(),
-    prisma.user.count({ where: { status: "ACTIVE" } }),
     prisma.order.count({ where: { receivedAt: { gte: todayStart } } }),
     prisma.order.count({ where: { status: { in: ["RECEIVED", "WASHING", "DRYING", "IRONING"] } } }),
     prisma.order.count({ where: { status: "READY" } }),
@@ -129,7 +130,7 @@ export default async function DashboardPage() {
   return (
     <div className="grid gap-8">
       {/* ── Welcome header ── */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0B1736] to-[#1a2f5a] p-6 text-white shadow-xl shadow-slate-900/20">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[var(--landing-navy,#0B1736)] to-[var(--landing-blue,#1a2f5a)] p-6 text-white shadow-xl shadow-slate-900/20">
         {/* Decorative orb */}
         <div
           className="pointer-events-none absolute right-0 top-0 h-40 w-40 rounded-full opacity-20 blur-2xl"
@@ -138,9 +139,9 @@ export default async function DashboardPage() {
         />
         <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C4A052]">
-              <span className="animate-pulse-dot inline-block h-1.5 w-1.5 rounded-full bg-[#C4A052]" />
-              {getGreeting()}
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--landing-gold,#C4A052)]">
+              <span className="animate-pulse-dot inline-block h-1.5 w-1.5 rounded-full bg-[var(--landing-gold,#C4A052)]" />
+              {getGreeting(dict)}
             </div>
             <h1 className="mt-2 text-2xl font-extrabold">{user.name}</h1>
             <p className="mt-1 text-sm text-slate-300">
@@ -148,9 +149,9 @@ export default async function DashboardPage() {
             </p>
           </div>
           <div className="flex items-center gap-3 rounded-xl bg-white/10 px-4 py-3 backdrop-blur">
-            <Shirt size={20} className="text-[#C4A052]" />
+            <Shirt size={20} className="text-[var(--landing-gold,#C4A052)]" />
             <div>
-              <p className="text-xs text-slate-400">Pesanan Hari Ini</p>
+              <p className="text-xs text-slate-400">{dict.dashboard.todayOrders}</p>
               <p className="text-xl font-extrabold">{todayOrders}</p>
             </div>
           </div>
@@ -159,16 +160,16 @@ export default async function DashboardPage() {
 
       {/* ── Revenue stats ── */}
       <section>
-        <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Pendapatan</h2>
+        <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-slate-400">{dict.dashboard.todayRevenue.split("'")[0].trim()}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <StatCard
-            label="Omzet Hari Ini"
+            label={dict.dashboard.todayRevenue}
             note={formatRupiah(todayRevenue._sum.amount ?? 0)}
             icon={<DollarSign size={16} />}
             variant="green"
           />
           <StatCard
-            label="Omzet Bulan Ini"
+            label={dict.dashboard.monthRevenue}
             note={formatRupiah(monthRevenue._sum.amount ?? 0)}
             icon={<Wallet size={16} />}
             variant="gold"
@@ -178,72 +179,72 @@ export default async function DashboardPage() {
 
       {/* ── Order stats ── */}
       <section>
-        <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Pesanan</h2>
+        <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-slate-400">{dict.nav.orders}</h2>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <StatCard label="Pesanan Hari Ini" value={todayOrders} icon={<ClipboardList size={16} />} variant="blue" />
-          <StatCard label="Pesanan Aktif" value={activeOrders} icon={<Zap size={16} />} variant="blue" />
-          <StatCard label="Siap Diambil" value={readyOrders} icon={<CheckCircle2 size={16} />} variant="green" />
-          <StatCard label="Pesanan Terlambat" value={overdueOrders} icon={<Clock size={16} />} variant="red" />
+          <StatCard label={dict.dashboard.todayOrders} value={todayOrders} icon={<ClipboardList size={16} />} variant="blue" />
+          <StatCard label={dict.dashboard.activeOrders} value={activeOrders} icon={<Zap size={16} />} variant="blue" />
+          <StatCard label={dict.dashboard.readyOrders} value={readyOrders} icon={<CheckCircle2 size={16} />} variant="green" />
+          <StatCard label={dict.dashboard.overdueOrders} value={overdueOrders} icon={<Clock size={16} />} variant="red" />
         </div>
       </section>
 
       {/* ── Payment stats ── */}
       <section>
-        <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Pembayaran</h2>
+        <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-slate-400">{dict.dashboard.pendingPayments}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <StatCard label="Belum Lunas" value={unpaidOrders} icon={<AlertTriangle size={16} />} variant="amber" />
-          <StatCard label="Menunggu Verifikasi" value={pendingPaymentsCount} icon={<Package size={16} />} variant="amber" />
+          <StatCard label={dict.dashboard.unpaidOrders} value={unpaidOrders} icon={<AlertTriangle size={16} />} variant="amber" />
+          <StatCard label={dict.dashboard.pendingPayments} value={pendingPaymentsCount} icon={<Package size={16} />} variant="amber" />
         </div>
       </section>
 
       {/* ── Customer & system stats ── */}
       <section>
-        <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Data Sistem</h2>
+        <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-slate-400">{dict.nav.customers}</h2>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <StatCard label="Total Pelanggan" value={totalCustomers} icon={<Users size={16} />} variant="violet" />
-          <StatCard label="Pelanggan Aktif" value={activeCustomers} icon={<Users size={16} />} variant="green" />
-          <StatCard label="Layanan Aktif" value={activeServices} icon={<Shirt size={16} />} variant="blue" />
-          <StatCard label="Notifikasi Belum Dibaca" value={unreadNotifications} icon={<Bell size={16} />} variant="amber" />
-          <StatCard label="Total Pengguna" value={totalUsers} icon={<Users size={16} />} variant="default" />
-          <StatCard label="Total Layanan" value={totalServices} icon={<BarChart3 size={16} />} variant="default" />
+          <StatCard label={locale === "en" ? "Total Customers" : "Total Pelanggan"} value={totalCustomers} icon={<Users size={16} />} variant="violet" />
+          <StatCard label={locale === "en" ? "Active Customers" : "Pelanggan Aktif"} value={activeCustomers} icon={<Users size={16} />} variant="green" />
+          <StatCard label={locale === "en" ? "Active Services" : "Layanan Aktif"} value={activeServices} icon={<Shirt size={16} />} variant="blue" />
+          <StatCard label={dict.dashboard.unreadNotifications} value={unreadNotifications} icon={<Bell size={16} />} variant="amber" />
+          <StatCard label={locale === "en" ? "Total Users" : "Total Pengguna"} value={totalUsers} icon={<Users size={16} />} variant="default" />
+          <StatCard label={locale === "en" ? "Total Services" : "Total Layanan"} value={totalServices} icon={<BarChart3 size={16} />} variant="default" />
         </div>
       </section>
 
       {/* ── Complaint stats ── */}
       <section>
-        <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-slate-400">Komplain</h2>
+        <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-slate-400">{dict.nav.complaints}</h2>
         <div className="grid gap-4 sm:grid-cols-3">
-          <StatCard label="Komplain Terbuka" value={openComplaints} icon={<MessageSquareWarning size={16} />} variant="amber" />
-          <StatCard label="Prioritas Tinggi" value={highPriorityComplaints} icon={<AlertTriangle size={16} />} variant="red" />
-          <StatCard label="Kritis" value={criticalComplaints} icon={<ShieldAlert size={16} />} variant="red" />
+          <StatCard label={dict.dashboard.openComplaints} value={openComplaints} icon={<MessageSquareWarning size={16} />} variant="amber" />
+          <StatCard label={dict.dashboard.highPriorityComplaints} value={highPriorityComplaints} icon={<AlertTriangle size={16} />} variant="red" />
+          <StatCard label={dict.dashboard.criticalComplaints} value={criticalComplaints} icon={<ShieldAlert size={16} />} variant="red" />
         </div>
       </section>
 
       {/* ── Data tables ── */}
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
-          <CardHeader title="Pesanan Terbaru" />
+          <CardHeader title={dict.dashboard.latestOrders} />
           <CardContent>
             <Table>
               <thead>
                 <tr>
                   <Th>Invoice</Th>
-                  <Th>Pelanggan</Th>
+                  <Th>{locale === "en" ? "Customer" : "Pelanggan"}</Th>
                   <Th>Status</Th>
-                  <Th>Total</Th>
+                  <Th>{locale === "en" ? "Total" : "Total"}</Th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {latestOrders.map((order) => (
                   <tr key={order.id} className="transition hover:bg-slate-50/60">
                     <Td>
-                      <Link className="font-semibold text-[#1D4ED8] hover:underline" href={`/orders/${order.id}`}>
+                      <Link className="font-semibold text-[var(--landing-blue,#1D4ED8)] hover:underline" href={`/orders/${order.id}`}>
                         {order.invoiceNumber}
                       </Link>
                     </Td>
                     <Td>{order.customer.name}</Td>
                     <Td>
-                      <OrderStatusBadge status={order.status} />
+                      <OrderStatusBadge status={order.status} locale={locale} />
                     </Td>
                     <Td className="font-medium">{formatRupiah(order.totalAmount)}</Td>
                   </tr>
@@ -254,21 +255,21 @@ export default async function DashboardPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Pesanan Terlambat" />
+          <CardHeader title={dict.dashboard.overdueOrders} />
           <CardContent>
             <Table>
               <thead>
                 <tr>
                   <Th>Invoice</Th>
-                  <Th>Pelanggan</Th>
-                  <Th>Estimasi</Th>
+                  <Th>{locale === "en" ? "Customer" : "Pelanggan"}</Th>
+                  <Th>{locale === "en" ? "Estimated Completion" : "Estimasi"}</Th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {overdueList.map((order) => (
                   <tr key={order.id} className="transition hover:bg-red-50/40">
                     <Td>
-                      <Link className="font-semibold text-[#1D4ED8] hover:underline" href={`/orders/${order.id}`}>
+                      <Link className="font-semibold text-[var(--landing-blue,#1D4ED8)] hover:underline" href={`/orders/${order.id}`}>
                         {order.invoiceNumber}
                       </Link>
                     </Td>
@@ -281,7 +282,7 @@ export default async function DashboardPage() {
                     <Td colSpan={3}>
                       <span className="flex items-center gap-2 text-sm text-slate-400">
                         <CheckCircle2 size={14} className="text-emerald-500" />
-                        Tidak ada pesanan terlambat
+                        {locale === "en" ? "No overdue orders" : "Tidak ada pesanan terlambat"}
                       </span>
                     </Td>
                   </tr>
@@ -294,14 +295,14 @@ export default async function DashboardPage() {
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
-          <CardHeader title="Komplain Terbaru" />
+          <CardHeader title={dict.dashboard.latestComplaints} />
           <CardContent>
             <Table>
               <thead>
                 <tr>
-                  <Th>Kode</Th>
-                  <Th>Pelanggan</Th>
-                  <Th>Prioritas</Th>
+                  <Th>{locale === "en" ? "Code" : "Kode"}</Th>
+                  <Th>{locale === "en" ? "Customer" : "Pelanggan"}</Th>
+                  <Th>{locale === "en" ? "Priority" : "Prioritas"}</Th>
                   <Th>Status</Th>
                 </tr>
               </thead>
@@ -309,7 +310,7 @@ export default async function DashboardPage() {
                 {latestComplaints.map((complaint) => (
                   <tr key={complaint.id} className="transition hover:bg-slate-50/60">
                     <Td>
-                      <Link className="font-semibold text-[#1D4ED8] hover:underline" href={`/complaints/${complaint.id}`}>
+                      <Link className="font-semibold text-[var(--landing-blue,#1D4ED8)] hover:underline" href={`/complaints/${complaint.id}`}>
                         {complaint.complaintCode}
                       </Link>
                     </Td>
@@ -328,14 +329,14 @@ export default async function DashboardPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Persetujuan Kompensasi" />
+          <CardHeader title={dict.dashboard.pendingCompensations} />
           <CardContent>
             <Table>
               <thead>
                 <tr>
-                  <Th>Kode</Th>
-                  <Th>Pelanggan</Th>
-                  <Th>Nominal</Th>
+                  <Th>{locale === "en" ? "Code" : "Kode"}</Th>
+                  <Th>{locale === "en" ? "Customer" : "Pelanggan"}</Th>
+                  <Th>{locale === "en" ? "Amount" : "Nominal"}</Th>
                   <Th>Status</Th>
                 </tr>
               </thead>
@@ -343,7 +344,7 @@ export default async function DashboardPage() {
                 {pendingCompensations.map((complaint) => (
                   <tr key={complaint.id} className="transition hover:bg-amber-50/40">
                     <Td>
-                      <Link className="font-semibold text-[#1D4ED8] hover:underline" href={`/complaints/${complaint.id}`}>
+                      <Link className="font-semibold text-[var(--landing-blue,#1D4ED8)] hover:underline" href={`/complaints/${complaint.id}`}>
                         {complaint.complaintCode}
                       </Link>
                     </Td>
@@ -357,7 +358,7 @@ export default async function DashboardPage() {
                 {pendingCompensations.length === 0 && (
                   <tr>
                     <Td colSpan={4}>
-                      <span className="text-sm text-slate-400">Tidak ada kompensasi menunggu</span>
+                      <span className="text-sm text-slate-400">{locale === "en" ? "No pending compensations" : "Tidak ada kompensasi menunggu"}</span>
                     </Td>
                   </tr>
                 )}
@@ -369,27 +370,27 @@ export default async function DashboardPage() {
 
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
-          <CardHeader title="Siap Diambil" />
+          <CardHeader title={dict.dashboard.readyList} />
           <CardContent>
             <Table>
               <thead>
                 <tr>
                   <Th>Invoice</Th>
-                  <Th>Pelanggan</Th>
-                  <Th>Pembayaran</Th>
+                  <Th>{locale === "en" ? "Customer" : "Pelanggan"}</Th>
+                  <Th>{locale === "en" ? "Payment" : "Pembayaran"}</Th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {readyList.map((order) => (
                   <tr key={order.id} className="transition hover:bg-emerald-50/40">
                     <Td>
-                      <Link className="font-semibold text-[#1D4ED8] hover:underline" href={`/orders/${order.id}`}>
+                      <Link className="font-semibold text-[var(--landing-blue,#1D4ED8)] hover:underline" href={`/orders/${order.id}`}>
                         {order.invoiceNumber}
                       </Link>
                     </Td>
                     <Td>{order.customer.name}</Td>
                     <Td>
-                      <PaymentStatusBadge status={order.paymentStatus} />
+                      <PaymentStatusBadge status={order.paymentStatus} locale={locale} />
                     </Td>
                   </tr>
                 ))}
@@ -399,21 +400,21 @@ export default async function DashboardPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Pembayaran Menunggu Verifikasi" />
+          <CardHeader title={dict.dashboard.pendingPayments} />
           <CardContent>
             <Table>
               <thead>
                 <tr>
                   <Th>Invoice</Th>
-                  <Th>Jumlah</Th>
-                  <Th>Dicatat Oleh</Th>
+                  <Th>{locale === "en" ? "Amount" : "Jumlah"}</Th>
+                  <Th>{locale === "en" ? "Recorded By" : "Dicatat Oleh"}</Th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {pendingPayments.map((payment) => (
                   <tr key={payment.id} className="transition hover:bg-amber-50/40">
                     <Td>
-                      <Link className="font-semibold text-[#1D4ED8] hover:underline" href={`/orders/${payment.order.id}`}>
+                      <Link className="font-semibold text-[var(--landing-blue,#1D4ED8)] hover:underline" href={`/orders/${payment.order.id}`}>
                         {payment.order.invoiceNumber}
                       </Link>
                     </Td>
@@ -467,7 +468,7 @@ export default async function DashboardPage() {
       {/* ── Distribution charts ── */}
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
-          <CardHeader title="Distribusi Status Pesanan" />
+          <CardHeader title={dict.dashboard.orderStatusDistribution} />
           <CardContent className="grid gap-3">
             {statusGroups.map((group) => {
               const pct = Math.min(100, Math.round((group._count.status / totalStatusOrders) * 100));
@@ -491,7 +492,7 @@ export default async function DashboardPage() {
         </Card>
 
         <Card>
-          <CardHeader title="Distribusi Status Pembayaran" />
+          <CardHeader title={dict.dashboard.paymentStatusDistribution} />
           <CardContent className="grid gap-3">
             {paymentStatusGroups.map((group) => {
               const pct = Math.min(100, Math.round((group._count.paymentStatus / totalPaymentOrders) * 100));
@@ -518,15 +519,15 @@ export default async function DashboardPage() {
       {/* ── Audit log ── */}
       {hasPermission(user, PERMISSIONS.VIEW_AUDIT_LOG) ? (
         <Card>
-          <CardHeader title="Audit Log Terbaru" />
+          <CardHeader title={dict.dashboard.latestAuditLogs} />
           <CardContent>
             <Table>
               <thead>
                 <tr>
-                  <Th>Waktu</Th>
-                  <Th>Pengguna</Th>
-                  <Th>Aksi</Th>
-                  <Th>Deskripsi</Th>
+                  <Th>{locale === "en" ? "Time" : "Waktu"}</Th>
+                  <Th>{locale === "en" ? "User" : "Pengguna"}</Th>
+                  <Th>{locale === "en" ? "Action" : "Aksi"}</Th>
+                  <Th>{locale === "en" ? "Description" : "Deskripsi"}</Th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">

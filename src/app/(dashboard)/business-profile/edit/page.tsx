@@ -1,13 +1,9 @@
-import { updateBusinessProfileAction } from "@/app/actions/business-profile-actions";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ButtonLink } from "@/components/ui/Button";
 import { Card, CardContent, CardHeader } from "@/components/ui/Card";
-import { FileUpload } from "@/components/ui/FileUpload";
-import { FormError } from "@/components/ui/FormError";
-import { Field, Input } from "@/components/ui/Input";
-import { SubmitButton } from "@/components/ui/SubmitButton";
-import { Textarea } from "@/components/ui/Textarea";
+import { WhiteLabelSettingsForm } from "@/components/business-profile/WhiteLabelSettingsForm";
 import { PERMISSIONS, requirePermission } from "@/lib/auth/permissions";
+import { getDictionary, type Locale } from "@/lib/i18n";
 import { BusinessProfileService } from "@/services/BusinessProfileService";
 
 export default async function EditBusinessProfilePage({
@@ -18,33 +14,31 @@ export default async function EditBusinessProfilePage({
   await requirePermission(PERMISSIONS.MANAGE_BUSINESS_PROFILE);
   const [{ error }, profile] = await Promise.all([searchParams, new BusinessProfileService().getProfile()]);
 
+  const locale = (profile.locale as Locale) || "id";
+  const dict = getDictionary(locale);
+  const isEn = locale === "en";
+
   return (
     <div className="grid gap-6">
-      <PageHeader title="Ubah Profil Bisnis" actions={<ButtonLink href="/business-profile" variant="secondary">Kembali</ButtonLink>} />
+      <PageHeader
+        title={isEn ? "Edit Business Profile & White-Label Branding" : "Ubah Profil Bisnis & White-Label Branding"}
+        actions={
+          <ButtonLink href="/business-profile" variant="secondary">
+            {dict.common.back}
+          </ButtonLink>
+        }
+      />
       <Card>
-        <CardHeader title="Form Profil" description="Perubahan akan tercatat pada audit log." />
+        <CardHeader
+          title={isEn ? "Identity, Theme, & Regional Settings" : "Pengaturan Identitas, Tema, & Regional"}
+          description={
+            isEn
+              ? "Changes will immediately update the application theme, receipts, and invoices."
+              : "Perubahan akan langsung memperbarui tampilan aplikasi dan struk invoice."
+          }
+        />
         <CardContent>
-          <form action={updateBusinessProfileAction} className="grid gap-5">
-            <FormError message={error ? decodeURIComponent(error) : null} />
-            <div className="grid gap-4 md:grid-cols-2">
-              <Field label="Nama bisnis"><Input name="businessName" required defaultValue={profile.businessName} /></Field>
-              <Field label="Tagline"><Input name="tagline" defaultValue={profile.tagline ?? ""} /></Field>
-              <Field label="Telepon"><Input name="phone" required defaultValue={profile.phone} /></Field>
-              <Field label="Email"><Input name="email" type="email" defaultValue={profile.email ?? ""} /></Field>
-              <Field label="Website"><Input name="website" type="url" defaultValue={profile.website ?? ""} /></Field>
-              <Field label="NPWP"><Input name="taxNumber" defaultValue={profile.taxNumber ?? ""} /></Field>
-            </div>
-            <Field label="Alamat"><Textarea name="address" required defaultValue={profile.address} /></Field>
-            <Field label="Footer struk"><Textarea name="receiptFooter" defaultValue={profile.receiptFooter ?? ""} /></Field>
-            <div className="grid gap-4 md:grid-cols-3">
-              <FileUpload name="logo" label="Logo" />
-              <FileUpload name="paymentQr" label="QR Pembayaran" />
-              <FileUpload name="stamp" label="Stempel" />
-            </div>
-            <div className="flex justify-end">
-              <SubmitButton>Simpan Profil</SubmitButton>
-            </div>
-          </form>
+          <WhiteLabelSettingsForm profile={profile} error={error ? decodeURIComponent(error) : null} locale={locale} />
         </CardContent>
       </Card>
     </div>

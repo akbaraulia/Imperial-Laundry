@@ -1,51 +1,59 @@
 import { BadgeCheck, Banknote, Clock, Layers, ReceiptText, TimerReset } from "lucide-react";
 
-const benefits = [
-  {
-    icon: Banknote,
-    title: "Harga Transparan",
-    body: "Tarif layanan jelas sejak awal sehingga pelanggan tahu estimasi biaya.",
-    color: "from-emerald-500 to-teal-600",
-    glow: "group-hover:shadow-emerald-200/60",
-  },
-  {
-    icon: TimerReset,
-    title: "Regular dan Express",
-    body: "Pilihan layanan fleksibel untuk kebutuhan harian maupun yang lebih mendesak.",
-    color: "from-blue-500 to-indigo-600",
-    glow: "group-hover:shadow-blue-200/60",
-  },
-  {
-    icon: Layers,
-    title: "Sesuai Jenis Layanan",
-    body: "Pakaian kiloan dan item khusus ditangani dengan pendekatan berbeda.",
-    color: "from-violet-500 to-purple-600",
-    glow: "group-hover:shadow-violet-200/60",
-  },
-  {
-    icon: ReceiptText,
-    title: "Dokumentasi Pesanan Rapi",
-    body: "Detail pesanan, layanan, dan pembayaran tercatat secara konsisten.",
-    color: "from-amber-500 to-orange-600",
-    glow: "group-hover:shadow-amber-200/60",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Pembayaran Fleksibel",
-    body: "Mendukung tunai, transfer bank, dan e-wallet sesuai kebutuhan pelanggan.",
-    color: "from-[#1D4ED8] to-blue-800",
-    glow: "group-hover:shadow-blue-200/60",
-  },
-  {
-    icon: Clock,
-    title: "Estimasi Waktu Jelas",
-    body: "Estimasi selesai membantu pelanggan merencanakan pengambilan cucian.",
-    color: "from-rose-500 to-pink-600",
-    glow: "group-hover:shadow-rose-200/60",
-  },
-];
+export function BenefitsSection({
+  businessName,
+  locale = "id",
+}: {
+  businessName: string;
+  locale?: "id" | "en";
+}) {
+  const isEn = locale === "en";
 
-export function BenefitsSection() {
+  const benefits = [
+    {
+      icon: Banknote,
+      title: isEn ? "Transparent Pricing" : "Harga Transparan",
+      body: isEn ? "Clear service rates upfront so customers know the exact estimate." : "Tarif layanan jelas sejak awal sehingga pelanggan tahu estimasi biaya.",
+      color: "from-emerald-500 to-teal-600",
+      glow: "group-hover:shadow-emerald-200/60",
+    },
+    {
+      icon: TimerReset,
+      title: isEn ? "Regular & Express Options" : "Regular dan Express",
+      body: isEn ? "Flexible service choices for everyday and urgent laundry needs." : "Pilihan layanan fleksibel untuk kebutuhan harian maupun yang lebih mendesak.",
+      color: "from-blue-500 to-indigo-600",
+      glow: "group-hover:shadow-blue-200/60",
+    },
+    {
+      icon: Layers,
+      title: isEn ? "Tailored Service Handling" : "Sesuai Jenis Layanan",
+      body: isEn ? "Kilogram wash and delicate items handled with specific processes." : "Pakaian kiloan dan item khusus ditangani dengan pendekatan berbeda.",
+      color: "from-violet-500 to-purple-600",
+      glow: "group-hover:shadow-violet-200/60",
+    },
+    {
+      icon: ReceiptText,
+      title: isEn ? "Neat Order Receipts" : "Dokumentasi Pesanan Rapi",
+      body: isEn ? "Consistent records for order items, processing status, and payments." : "Detail pesanan, layanan, dan pembayaran tercatat secara konsisten.",
+      color: "from-amber-500 to-orange-600",
+      glow: "group-hover:shadow-amber-200/60",
+    },
+    {
+      icon: BadgeCheck,
+      title: isEn ? "Flexible Payments" : "Pembayaran Fleksibel",
+      body: isEn ? "Supports cash, bank transfer, and QR e-wallets." : "Mendukung tunai, transfer bank, dan e-wallet sesuai kebutuhan pelanggan.",
+      color: "from-[#1D4ED8] to-blue-800",
+      glow: "group-hover:shadow-blue-200/60",
+    },
+    {
+      icon: Clock,
+      title: isEn ? "Clear Turnaround Times" : "Estimasi Waktu Jelas",
+      body: isEn ? "Accurate completion times help customers plan pickup easily." : "Estimasi selesai membantu pelanggan merencanakan pengambilan cucian.",
+      color: "from-rose-500 to-pink-600",
+      glow: "group-hover:shadow-rose-200/60",
+    },
+  ];
+
   return (
     <section id="benefits" className="relative bg-[#0B1736] px-4 py-24 sm:px-6 lg:px-8">
       {/* Background orbs */}
@@ -62,13 +70,17 @@ export function BenefitsSection() {
 
       <div className="mx-auto max-w-7xl">
         <div className="mx-auto max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#C4A052]">Keunggulan</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-[#C4A052]">
+            {isEn ? "KEY ADVANTAGES" : "KEUNGGULAN"}
+          </p>
           <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
-            Kenapa{" "}
-            <span className="gradient-text-gold">Imperial Laundry?</span>
+            {isEn ? "Why Choose " : "Kenapa "}
+            <span className="gradient-text-gold">{businessName}?</span>
           </h2>
           <p className="mt-4 text-sm leading-7 text-slate-400">
-            Bukan sekadar cuci pakaian — kami menghadirkan pengalaman laundry yang terstruktur dan dapat diandalkan.
+            {isEn
+              ? "More than just washing clothes — we deliver a structured, reliable laundry experience."
+              : "Bukan sekadar cuci pakaian — kami menghadirkan pengalaman laundry yang terstruktur dan dapat diandalkan."}
           </p>
         </div>
 

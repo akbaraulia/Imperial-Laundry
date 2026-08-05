@@ -11,8 +11,10 @@ import { Select } from "@/components/ui/Select";
 import { Table, Td, Th } from "@/components/ui/Table";
 import { DEFAULT_PAGE_SIZE } from "@/lib/constants";
 import { formatDate } from "@/lib/formatters";
+import { getDictionary, type Locale } from "@/lib/i18n";
 import { hasPermission, PERMISSIONS, requirePermission } from "@/lib/auth/permissions";
 import { prisma } from "@/lib/prisma";
+import { BusinessProfileService } from "@/services/BusinessProfileService";
 import type { Prisma } from "@/generated/prisma/client";
 
 export default async function CustomersPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -22,6 +24,11 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   const q = params.q?.trim() || "";
   const status = params.status || "";
   const canManage = hasPermission(user, PERMISSIONS.MANAGE_CUSTOMERS);
+
+  const profile = await new BusinessProfileService().getProfile();
+  const locale = (profile?.locale as Locale) || "id";
+  const dict = getDictionary(locale);
+  const isEn = locale === "en";
 
   const where: Prisma.CustomerWhereInput = {
     ...(q
@@ -51,43 +58,71 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
   return (
     <div className="grid gap-6">
       <PageHeader
-        title="Pelanggan"
-        description="Kelola data pelanggan laundry."
-        actions={canManage ? <ButtonLink href="/customers/create">Tambah Pelanggan</ButtonLink> : null}
+        title={dict.nav.customers}
+        description={isEn ? "Manage customer directory and contact details." : "Kelola data pelanggan laundry."}
+        actions={canManage ? <ButtonLink href="/customers/create">{dict.customers.createCustomer}</ButtonLink> : null}
       />
-      <FilterBar searchPlaceholder="Kode, nama, telepon, atau email">
+      <FilterBar searchPlaceholder={isEn ? "Code, name, phone, or email" : "Kode, nama, telepon, atau email"}>
         <label className="grid gap-1.5 text-sm font-medium text-slate-700">
-          <span>Status</span>
+          <span>{dict.common.status}</span>
           <Select name="status" defaultValue={status}>
-            <option value="">Semua</option>
-            <option value="active">Aktif</option>
-            <option value="inactive">Nonaktif</option>
+            <option value="">{isEn ? "All" : "Semua"}</option>
+            <option value="active">{isEn ? "Active" : "Aktif"}</option>
+            <option value="inactive">{isEn ? "Inactive" : "Nonaktif"}</option>
           </Select>
         </label>
       </FilterBar>
       {customers.length ? (
         <>
           <Table>
-            <thead><tr><Th>Kode</Th><Th>Nama</Th><Th>Telepon</Th><Th>Email</Th><Th>Status</Th><Th>Dibuat</Th><Th>Aksi</Th></tr></thead>
+            <thead>
+              <tr>
+                <Th>{dict.customers.customerCode}</Th>
+                <Th>{dict.customers.name}</Th>
+                <Th>{dict.customers.phone}</Th>
+                <Th>{dict.customers.email}</Th>
+                <Th>{dict.common.status}</Th>
+                <Th>{isEn ? "Created" : "Dibuat"}</Th>
+                <Th>{dict.common.actions}</Th>
+              </tr>
+            </thead>
             <tbody className="divide-y divide-slate-100">
               {customers.map((customer) => (
                 <tr key={customer.id}>
-                  <Td><Link className="font-medium text-blue-700" href={`/customers/${customer.id}`}>{customer.customerCode}</Link></Td>
+                  <Td>
+                    <Link className="font-medium text-blue-700" href={`/customers/${customer.id}`}>
+                      {customer.customerCode}
+                    </Link>
+                  </Td>
                   <Td>{customer.name}</Td>
                   <Td>{customer.phone}</Td>
                   <Td>{customer.email ?? "-"}</Td>
-                  <Td><Badge variant={customer.isActive ? "active" : "inactive"}>{customer.isActive ? "Aktif" : "Nonaktif"}</Badge></Td>
-                  <Td>{formatDate(customer.createdAt)}</Td>
+                  <Td>
+                    <Badge variant={customer.isActive ? "active" : "inactive"}>
+                      {customer.isActive ? (isEn ? "Active" : "Aktif") : (isEn ? "Inactive" : "Nonaktif")}
+                    </Badge>
+                  </Td>
+                  <Td>{formatDate(customer.createdAt, locale)}</Td>
                   <Td>
                     <div className="flex flex-wrap gap-2">
-                      <ButtonLink href={`/customers/${customer.id}`} variant="secondary">Detail</ButtonLink>
-                      {canManage ? <ButtonLink href={`/customers/${customer.id}/edit`} variant="secondary">Ubah</ButtonLink> : null}
+                      <ButtonLink href={`/customers/${customer.id}`} variant="secondary">
+                        {isEn ? "Details" : "Detail"}
+                      </ButtonLink>
+                      {canManage ? (
+                        <ButtonLink href={`/customers/${customer.id}/edit`} variant="secondary">
+                          {dict.common.edit}
+                        </ButtonLink>
+                      ) : null}
                       {canManage ? (
                         <ConfirmAction
                           action={setCustomerActiveAction.bind(null, customer.id, !customer.isActive)}
-                          label={customer.isActive ? "Nonaktifkan" : "Aktifkan"}
+                          label={customer.isActive ? (isEn ? "Deactivate" : "Nonaktifkan") : (isEn ? "Activate" : "Aktifkan")}
                           variant={customer.isActive ? "danger" : "secondary"}
-                          confirmMessage={`Yakin ingin ${customer.isActive ? "menonaktifkan" : "mengaktifkan"} pelanggan ini?`}
+                          confirmMessage={
+                            isEn
+                              ? `Are you sure you want to ${customer.isActive ? "deactivate" : "activate"} this customer?`
+                              : `Yakin ingin ${customer.isActive ? "menonaktifkan" : "mengaktifkan"} pelanggan ini?`
+                          }
                         />
                       ) : null}
                     </div>
@@ -99,7 +134,10 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
           <Pagination basePath="/customers" query={{ q, status }} page={page} totalPages={totalPages} />
         </>
       ) : (
-        <EmptyState title="Belum ada pelanggan" description="Data pelanggan akan muncul setelah dibuat." />
+        <EmptyState
+          title={isEn ? "No customers found" : "Belum ada pelanggan"}
+          description={isEn ? "Customer data will appear here once created." : "Data pelanggan akan muncul setelah dibuat."}
+        />
       )}
     </div>
   );

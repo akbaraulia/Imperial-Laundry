@@ -1,6 +1,6 @@
-# Final System Documentation
+# LaundryFlow Final System Documentation
 
-Laundry Management System adalah aplikasi monolitik Next.js untuk operasional laundry: user, pelanggan, layanan, pesanan, pembayaran, invoice, komplain, notifikasi, laporan, audit log, dan landing page publik.
+LaundryFlow adalah aplikasi monolitik Next.js untuk operasional laundry: user, pelanggan, layanan, pesanan, pembayaran, invoice, komplain, notifikasi, laporan, audit log, dan landing page publik.
 
 ## Architecture
 
